@@ -1,0 +1,7 @@
+{
+  "/auth/login/page": "app/auth/login/page.js",
+  "/auth/register/page": "app/auth/register/page.js",
+  "/onboarding/body-info/page": "app/onboarding/body-info/page.js",
+  "/onboarding/intro/page": "app/onboarding/intro/page.js",
+  "/onboarding/start/page": "app/onboarding/start/page.js"
+}
