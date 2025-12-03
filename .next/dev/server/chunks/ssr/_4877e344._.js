@@ -190,10 +190,16 @@ __turbopack_context__.s([
     ()=>getPhotoUploadData,
     "getStyleAnalysis",
     ()=>getStyleAnalysis,
+    "getUserBodyConditions",
+    ()=>getUserBodyConditions,
     "getUserBodyInfo",
     ()=>getUserBodyInfo,
     "getUserId",
     ()=>getUserId,
+    "getUserPreferenceAnswers",
+    ()=>getUserPreferenceAnswers,
+    "getUserStyleSelection",
+    ()=>getUserStyleSelection,
     "submitBodyConditions",
     ()=>submitBodyConditions,
     "submitBodyInfo",
@@ -202,6 +208,8 @@ __turbopack_context__.s([
     ()=>submitPreferenceAnswers,
     "submitStyleSelection",
     ()=>submitStyleSelection,
+    "submitpreferenceAnswerSelection",
+    ()=>submitpreferenceAnswerSelection,
     "uploadPhotoToStrapi",
     ()=>uploadPhotoToStrapi
 ]);
@@ -222,65 +230,93 @@ function handleAuthError(error) {
         ;
     }
 }
+async function checkExistingRecord(collectionName, userId) {
+    const token = getAuthToken();
+    if (!token) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/${collectionName}?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to check existing record: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function createOrUpdateRecord(collectionName, payload, existingRecord) {
+    const token = getAuthToken();
+    if (!token) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+    };
+    if (existingRecord) {
+        // UPDATE
+        const response = await fetch(`${STRAPI_URL}/api/${collectionName}/${collectionName === "body-infos" ? existingRecord.id : existingRecord.documentId}`, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify(payload)
+        });
+        if (response.status === 401 || response.status === 403) {
+            handleAuthError({
+                status: response.status
+            });
+            throw new Error("Session expired. Please log in again.");
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to update record: ${response.statusText}`);
+        }
+        return response.json();
+    } else {
+        // CREATE
+        const response = await fetch(`${STRAPI_URL}/api/${collectionName}`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+        });
+        if (response.status === 401 || response.status === 403) {
+            handleAuthError({
+                status: response.status
+            });
+            throw new Error("Session expired. Please log in again.");
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to create record: ${response.statusText}`);
+        }
+        return response.json();
+    }
+}
 async function submitBodyInfo(data) {
     const token = getAuthToken();
     const userId = getUserId();
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create the record WITHOUT the user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/body-infos`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                gender: data.gender,
-                height: data.height,
-                weight: data.weight,
-                birthday: data.birthday,
-                foreheadColor: data.foreheadColor,
-                cheekColor: data.cheekColor,
-                chinColor: data.chinColor
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create body info: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update the record to attach it to the user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/body-infos/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link body info to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("body-infos", userId);
+    const payload = {
+        data: {
+            gender: data.gender,
+            height: data.height,
+            weight: data.weight,
+            birthday: data.birthday,
+            foreheadColor: data.foreheadColor,
+            cheekColor: data.cheekColor,
+            chinColor: data.chinColor,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("body-infos", payload, existingRecord);
 }
 async function submitBodyConditions(data) {
     const token = getAuthToken();
@@ -288,56 +324,17 @@ async function submitBodyConditions(data) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/body-conditions`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                pregnant: data.pregnant,
-                postSurgery: data.postSurgery,
-                hijab: data.hijab,
-                other: data.other || null
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create body conditions: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update to link to user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/body-conditions/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link body conditions to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("body-conditions", userId);
+    const payload = {
+        data: {
+            pregnant: data.pregnant,
+            postSurgery: data.postSurgery,
+            hijab: data.hijab,
+            other: data.other || null,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("body-conditions", payload, existingRecord);
 }
 async function submitStyleSelection(selectedStyles) {
     const token = getAuthToken();
@@ -345,52 +342,29 @@ async function submitStyleSelection(selectedStyles) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/style-selections`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                selectedStyles,
-                user: Number(userId)
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
+    const existingRecord = await checkExistingRecord("style-selections", userId);
+    const payload = {
+        data: {
+            selectedStyles,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("style-selections", payload, existingRecord);
+}
+async function submitpreferenceAnswerSelection(selectedStyles) {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
     }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create style selection: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-// STEP 2: Update to link to user
-// const updateResponse = await fetch(`${STRAPI_URL}/api/style-selections/${documentId}`, {
-//   method: "PUT",
-//   headers: {
-//     "Content-Type": "application/json",
-//     Authorization: `Bearer ${token}`,
-//   },
-//   body: JSON.stringify({
-//     data: {
-//       user: Number(userId),
-//     },
-//   }),
-// })
-// if (updateResponse.status === 401 || updateResponse.status === 403) {
-//   handleAuthError({ status: updateResponse.status })
-//   throw new Error("Session expired. Please log in again.")
-// }
-// if (!updateResponse.ok) {
-//   throw new Error(`Failed to link style selection to user: ${updateResponse.statusText}`)
-// }
-// return updateResponse.json()
+    const existingRecord = await checkExistingRecord("preference-answers", userId);
+    const payload = {
+        data: {
+            selectedStyles,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("preference-answers", payload, existingRecord);
 }
 async function submitPreferenceAnswers(data) {
     const token = getAuthToken();
@@ -398,55 +372,14 @@ async function submitPreferenceAnswers(data) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/preference-answers`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                fit: data.fit,
-                dailyStyle: data.dailyStyle,
-                shoes: data.shoes
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create preference answers: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update to link to user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/preference-answers/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link preference answers to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("preference-answers", userId);
+    const payload = {
+        data: {
+            style: Object.values(data),
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("preference-answers", payload, existingRecord);
 }
 async function uploadPhotoToStrapi(file) {
     const token = getAuthToken();
@@ -486,7 +419,8 @@ async function createPhotoUploadRecord(fileId, outlineData = {}, adjustedPhotoFi
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 2: Create photo-upload record with the file ID
+    //alert(fileId)
+    const existingRecord = await checkExistingRecord("photo-uploads", userId);
     const payload = {
         data: {
             photo: fileId,
@@ -494,32 +428,10 @@ async function createPhotoUploadRecord(fileId, outlineData = {}, adjustedPhotoFi
             user: Number(userId)
         }
     };
-    // Add adjusted photo if provided
     if (adjustedPhotoFileId) {
         payload.data.adjustedPhoto = adjustedPhotoFileId;
     }
-    const createResponse = await fetch(`${STRAPI_URL}/api/photo-uploads`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(payload)
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        const errorData = await createResponse.json();
-        console.error("[v0] Photo upload creation error:", errorData);
-        throw new Error(`Failed to create photo upload record: ${createResponse.statusText}`);
-    }
-    const result = await createResponse.json();
-    console.log("[v0] Photo upload record created:", result);
-    return result;
+    return createOrUpdateRecord("photo-uploads", payload, existingRecord);
 }
 async function getPhotoUploadData() {
     const token = getAuthToken();
@@ -590,6 +502,75 @@ async function getUserBodyInfo() {
     const data = await response.json();
     return data.data && data.data.length > 0 ? data.data[0] : null;
 }
+async function getUserBodyConditions() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/body-conditions?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch body conditions: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function getUserStyleSelection() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/style-selections?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch style selection: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function getUserPreferenceAnswers() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/preference-answers?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch preference answers: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
 async function fetchOnboardingData() {
     const token = getAuthToken();
     const userId = getUserId();
@@ -618,7 +599,6 @@ async function fetchOnboardingData() {
             }
         })
     ]);
-    // Check for auth errors in any response
     if (bodyInfoRes.status === 401 || bodyInfoRes.status === 403 || conditionsRes.status === 401 || conditionsRes.status === 403 || stylesRes.status === 401 || stylesRes.status === 403 || prefsRes.status === 401 || prefsRes.status === 403) {
         handleAuthError({
             status: 401
@@ -726,7 +706,24 @@ const styleOptions = [
 function StyleSelectionPage() {
     const router = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRouter"])();
     const [isLoading, setIsLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [isLoadingData, setIsLoadingData] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(true);
     const [selectedStyles, setSelectedStyles] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const loadExistingStyles = async ()=>{
+            try {
+                const existingStyles = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$strapi$2d$client$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["getUserStyleSelection"])();
+                if (existingStyles?.selectedStyles && Array.isArray(existingStyles.selectedStyles)) {
+                    const styleIds = existingStyles.selectedStyles.map((styleName)=>styleOptions.find((s)=>s.name === styleName)?.id).filter((id)=>id !== undefined);
+                    setSelectedStyles(styleIds);
+                }
+            } catch (error) {
+                console.error("Error loading style selection:", error);
+            } finally{
+                setIsLoadingData(false);
+            }
+        };
+        loadExistingStyles();
+    }, []);
     const toggleStyle = (id)=>{
         setSelectedStyles((prev)=>prev.includes(id) ? prev.filter((s)=>s !== id) : [
                 ...prev,
@@ -748,6 +745,23 @@ function StyleSelectionPage() {
             setIsLoading(false);
         }
     };
+    if (isLoadingData) {
+        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "space-y-8 flex items-center justify-center min-h-96",
+            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "text-muted-foreground",
+                children: "Loading your styles..."
+            }, void 0, false, {
+                fileName: "[project]/app/onboarding/style-selection/page.tsx",
+                lineNumber: 79,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "[project]/app/onboarding/style-selection/page.tsx",
+            lineNumber: 78,
+            columnNumber: 7
+        }, this);
+    }
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "space-y-8",
         children: [
@@ -759,7 +773,7 @@ function StyleSelectionPage() {
                         children: "Find your style"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                        lineNumber: 58,
+                        lineNumber: 87,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -767,13 +781,13 @@ function StyleSelectionPage() {
                         children: "Choose 5-10 styles that you like the most. This helps us understand your fashion taste."
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                        lineNumber: 59,
+                        lineNumber: 88,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                lineNumber: 57,
+                lineNumber: 86,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -792,12 +806,12 @@ function StyleSelectionPage() {
                                     className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                 }, void 0, false, {
                                     fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                                    lineNumber: 76,
+                                    lineNumber: 105,
                                     columnNumber: 15
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                                lineNumber: 75,
+                                lineNumber: 104,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -807,12 +821,12 @@ function StyleSelectionPage() {
                                     children: style.name
                                 }, void 0, false, {
                                     fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                                    lineNumber: 85,
+                                    lineNumber: 114,
                                     columnNumber: 15
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                                lineNumber: 84,
+                                lineNumber: 113,
                                 columnNumber: 13
                             }, this),
                             selectedStyles.includes(style.id) && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -822,23 +836,23 @@ function StyleSelectionPage() {
                                     children: "✓"
                                 }, void 0, false, {
                                     fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                                    lineNumber: 89,
+                                    lineNumber: 118,
                                     columnNumber: 17
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                                lineNumber: 88,
+                                lineNumber: 117,
                                 columnNumber: 15
                             }, this)
                         ]
                     }, style.id, true, {
                         fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                        lineNumber: 66,
+                        lineNumber: 95,
                         columnNumber: 11
                     }, this))
             }, void 0, false, {
                 fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                lineNumber: 64,
+                lineNumber: 93,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -849,7 +863,7 @@ function StyleSelectionPage() {
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                lineNumber: 96,
+                lineNumber: 125,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -865,12 +879,12 @@ function StyleSelectionPage() {
                             children: "Back"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                            lineNumber: 103,
+                            lineNumber: 132,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                        lineNumber: 102,
+                        lineNumber: 131,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -884,24 +898,24 @@ function StyleSelectionPage() {
                             children: isLoading ? "Saving..." : "Continue"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                            lineNumber: 108,
+                            lineNumber: 137,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                        lineNumber: 107,
+                        lineNumber: 136,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/style-selection/page.tsx",
-                lineNumber: 101,
+                lineNumber: 130,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/onboarding/style-selection/page.tsx",
-        lineNumber: 56,
+        lineNumber: 85,
         columnNumber: 5
     }, this);
 }

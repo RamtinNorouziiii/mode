@@ -1,15 +1,16 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import Link from "next/link"
-import { submitBodyConditions } from "@/lib/strapi-client"
+import { submitBodyConditions, getUserBodyConditions } from "@/lib/strapi-client"
 
 export default function BodyConditionsPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [isLoadingData, setIsLoadingData] = useState(true)
   const [conditions, setConditions] = useState({
     pregnancy: false,
     postSurgery: false,
@@ -17,6 +18,29 @@ export default function BodyConditionsPage() {
     other: false,
     otherText: "",
   })
+
+  useEffect(() => {
+    const loadExistingData = async () => {
+      try {
+        const existingData = await getUserBodyConditions()
+        if (existingData) {
+          setConditions({
+            pregnancy: existingData.pregnant || false,
+            postSurgery: existingData.postSurgery || false,
+            hijab: existingData.hijab || false,
+            other: !!existingData.other,
+            otherText: existingData.other || "",
+          })
+        }
+      } catch (error) {
+        console.error("Error loading body conditions:", error)
+      } finally {
+        setIsLoadingData(false)
+      }
+    }
+
+    loadExistingData()
+  }, [])
 
   const handleToggle = (key: keyof typeof conditions) => {
     setConditions((prev) => ({
@@ -76,6 +100,14 @@ export default function BodyConditionsPage() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  if (isLoadingData) {
+    return (
+      <div className="space-y-8 flex items-center justify-center min-h-96">
+        <p className="text-muted-foreground">Loading your conditions...</p>
+      </div>
+    )
   }
 
   return (

@@ -1,7 +1,12 @@
 {
-  "/auth/login/page": "app/auth/login/page.js",
-  "/auth/register/page": "app/auth/register/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/onboarding/adjust-outline/page": "app/onboarding/adjust-outline/page.js",
+  "/onboarding/body-conditions/page": "app/onboarding/body-conditions/page.js",
   "/onboarding/body-info/page": "app/onboarding/body-info/page.js",
   "/onboarding/intro/page": "app/onboarding/intro/page.js",
-  "/onboarding/start/page": "app/onboarding/start/page.js"
+  "/onboarding/loading/page": "app/onboarding/loading/page.js",
+  "/onboarding/preferences/page": "app/onboarding/preferences/page.js",
+  "/onboarding/results/page": "app/onboarding/results/page.js",
+  "/onboarding/style-selection/page": "app/onboarding/style-selection/page.js",
+  "/onboarding/upload-photo/page": "app/onboarding/upload-photo/page.js"
 }

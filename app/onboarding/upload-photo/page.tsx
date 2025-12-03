@@ -1,20 +1,42 @@
 "use client"
 
 import type React from "react"
-
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { uploadPhotoToStrapi } from "@/lib/strapi-client"
+import { uploadPhotoToStrapi, getPhotoUploadData } from "@/lib/strapi-client"
+const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL
 
 export default function UploadPhotoPage() {
   const [isDragging, setIsDragging] = useState(false)
   const [image, setImage] = useState<string | null>(null)
   const [file, setFile] = useState<File | null>(null)
   const [isUploading, setIsUploading] = useState(false)
+  const [isLoadingData, setIsLoadingData] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [hasSavedPhoto, setHasSavedPhoto] = useState(false)
   const router = useRouter()
+
+  useEffect(() => {
+    const loadExistingPhoto = async () => {
+      try {
+        const existingPhoto = await getPhotoUploadData()
+        if (existingPhoto?.photo?.url) {
+          setImage(STRAPI_URL+existingPhoto.photo.url)
+          setHasSavedPhoto(true)
+          sessionStorage.setItem("uploadedPhoto", STRAPI_URL+existingPhoto.photo.url)
+          sessionStorage.setItem("uploadedPhotoFileId", existingPhoto.photo.id)
+        }
+      } catch (error) {
+        console.error("Error loading existing photo:", error)
+      } finally {
+        setIsLoadingData(false)
+      }
+    }
+
+    loadExistingPhoto()
+  }, [])
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
@@ -49,18 +71,18 @@ export default function UploadPhotoPage() {
   }
 
   const handleNext = async () => {
-    if (!image || !file) return
+    if (!image || (!file && !hasSavedPhoto)) return
 
     setIsUploading(true)
     setError(null)
 
     try {
-      const fileId = await uploadPhotoToStrapi(file)
-      console.log("[v0] File uploaded with ID:", fileId)
-
-      // Store file ID and photo in session for adjust-outline page
-      sessionStorage.setItem("uploadedPhotoFileId", String(fileId))
-      sessionStorage.setItem("uploadedPhoto", image)
+      if (file) {
+        const fileId = await uploadPhotoToStrapi(file)
+        console.log("[v0] File uploaded with ID:", fileId)
+        sessionStorage.setItem("uploadedPhotoFileId", String(fileId))
+        sessionStorage.setItem("uploadedPhoto", image)
+      }
 
       router.push("/onboarding/adjust-outline")
     } catch (err: any) {
@@ -68,6 +90,14 @@ export default function UploadPhotoPage() {
       setError(err.message || "Failed to upload photo. Please try again.")
       setIsUploading(false)
     }
+  }
+
+  if (isLoadingData) {
+    return (
+      <div className="space-y-8 flex items-center justify-center min-h-96">
+        <p className="text-muted-foreground">Loading your photo...</p>
+      </div>
+    )
   }
 
   return (
@@ -104,6 +134,7 @@ export default function UploadPhotoPage() {
             onClick={() => {
               setImage(null)
               setFile(null)
+              setHasSavedPhoto(false)
               setError(null)
             }}
           >
@@ -119,30 +150,7 @@ export default function UploadPhotoPage() {
             isDragging ? "border-primary bg-accent/10" : "border-muted-foreground/30 hover:border-muted-foreground/60"
           }`}
         >
-          <div className="mb-6 flex justify-center gap-4">
-            <div className="text-center">
-              <svg width="60" height="120" viewBox="0 0 60 120" className="mx-auto mb-2 opacity-50">
-                <circle cx="30" cy="15" r="8" fill="currentColor" />
-                <rect x="22" y="25" width="16" height="25" fill="currentColor" />
-                <rect x="18" y="50" width="8" height="35" fill="currentColor" />
-                <rect x="34" y="50" width="8" height="35" fill="currentColor" />
-                <rect x="20" y="85" width="6" height="35" fill="currentColor" />
-                <rect x="34" y="85" width="6" height="35" fill="currentColor" />
-              </svg>
-              <p className="text-xs text-muted-foreground">Female example</p>
-            </div>
-            <div className="text-center">
-              <svg width="60" height="120" viewBox="0 0 60 120" className="mx-auto mb-2 opacity-50">
-                <circle cx="30" cy="15" r="8" fill="currentColor" />
-                <rect x="22" y="25" width="16" height="30" fill="currentColor" />
-                <rect x="16" y="55" width="10" height="35" fill="currentColor" />
-                <rect x="34" y="55" width="10" height="35" fill="currentColor" />
-                <rect x="18" y="90" width="7" height="30" fill="currentColor" />
-                <rect x="35" y="90" width="7" height="30" fill="currentColor" />
-              </svg>
-              <p className="text-xs text-muted-foreground">Male example</p>
-            </div>
-          </div>
+         
           <input id="file-upload" type="file" accept="image/*" onChange={handleFileSelect} className="hidden" />
           <label htmlFor="file-upload" className="cursor-pointer space-y-2">
             <div className="text-5xl">📷</div>

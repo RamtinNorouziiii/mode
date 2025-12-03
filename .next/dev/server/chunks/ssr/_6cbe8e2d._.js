@@ -88,10 +88,16 @@ __turbopack_context__.s([
     ()=>getPhotoUploadData,
     "getStyleAnalysis",
     ()=>getStyleAnalysis,
+    "getUserBodyConditions",
+    ()=>getUserBodyConditions,
     "getUserBodyInfo",
     ()=>getUserBodyInfo,
     "getUserId",
     ()=>getUserId,
+    "getUserPreferenceAnswers",
+    ()=>getUserPreferenceAnswers,
+    "getUserStyleSelection",
+    ()=>getUserStyleSelection,
     "submitBodyConditions",
     ()=>submitBodyConditions,
     "submitBodyInfo",
@@ -100,6 +106,8 @@ __turbopack_context__.s([
     ()=>submitPreferenceAnswers,
     "submitStyleSelection",
     ()=>submitStyleSelection,
+    "submitpreferenceAnswerSelection",
+    ()=>submitpreferenceAnswerSelection,
     "uploadPhotoToStrapi",
     ()=>uploadPhotoToStrapi
 ]);
@@ -120,65 +128,93 @@ function handleAuthError(error) {
         ;
     }
 }
+async function checkExistingRecord(collectionName, userId) {
+    const token = getAuthToken();
+    if (!token) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/${collectionName}?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to check existing record: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function createOrUpdateRecord(collectionName, payload, existingRecord) {
+    const token = getAuthToken();
+    if (!token) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+    };
+    if (existingRecord) {
+        // UPDATE
+        const response = await fetch(`${STRAPI_URL}/api/${collectionName}/${collectionName === "body-infos" ? existingRecord.id : existingRecord.documentId}`, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify(payload)
+        });
+        if (response.status === 401 || response.status === 403) {
+            handleAuthError({
+                status: response.status
+            });
+            throw new Error("Session expired. Please log in again.");
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to update record: ${response.statusText}`);
+        }
+        return response.json();
+    } else {
+        // CREATE
+        const response = await fetch(`${STRAPI_URL}/api/${collectionName}`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+        });
+        if (response.status === 401 || response.status === 403) {
+            handleAuthError({
+                status: response.status
+            });
+            throw new Error("Session expired. Please log in again.");
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to create record: ${response.statusText}`);
+        }
+        return response.json();
+    }
+}
 async function submitBodyInfo(data) {
     const token = getAuthToken();
     const userId = getUserId();
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create the record WITHOUT the user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/body-infos`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                gender: data.gender,
-                height: data.height,
-                weight: data.weight,
-                birthday: data.birthday,
-                foreheadColor: data.foreheadColor,
-                cheekColor: data.cheekColor,
-                chinColor: data.chinColor
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create body info: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update the record to attach it to the user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/body-infos/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link body info to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("body-infos", userId);
+    const payload = {
+        data: {
+            gender: data.gender,
+            height: data.height,
+            weight: data.weight,
+            birthday: data.birthday,
+            foreheadColor: data.foreheadColor,
+            cheekColor: data.cheekColor,
+            chinColor: data.chinColor,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("body-infos", payload, existingRecord);
 }
 async function submitBodyConditions(data) {
     const token = getAuthToken();
@@ -186,56 +222,17 @@ async function submitBodyConditions(data) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/body-conditions`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                pregnant: data.pregnant,
-                postSurgery: data.postSurgery,
-                hijab: data.hijab,
-                other: data.other || null
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create body conditions: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update to link to user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/body-conditions/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link body conditions to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("body-conditions", userId);
+    const payload = {
+        data: {
+            pregnant: data.pregnant,
+            postSurgery: data.postSurgery,
+            hijab: data.hijab,
+            other: data.other || null,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("body-conditions", payload, existingRecord);
 }
 async function submitStyleSelection(selectedStyles) {
     const token = getAuthToken();
@@ -243,52 +240,29 @@ async function submitStyleSelection(selectedStyles) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/style-selections`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                selectedStyles,
-                user: Number(userId)
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
+    const existingRecord = await checkExistingRecord("style-selections", userId);
+    const payload = {
+        data: {
+            selectedStyles,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("style-selections", payload, existingRecord);
+}
+async function submitpreferenceAnswerSelection(selectedStyles) {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
     }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create style selection: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-// STEP 2: Update to link to user
-// const updateResponse = await fetch(`${STRAPI_URL}/api/style-selections/${documentId}`, {
-//   method: "PUT",
-//   headers: {
-//     "Content-Type": "application/json",
-//     Authorization: `Bearer ${token}`,
-//   },
-//   body: JSON.stringify({
-//     data: {
-//       user: Number(userId),
-//     },
-//   }),
-// })
-// if (updateResponse.status === 401 || updateResponse.status === 403) {
-//   handleAuthError({ status: updateResponse.status })
-//   throw new Error("Session expired. Please log in again.")
-// }
-// if (!updateResponse.ok) {
-//   throw new Error(`Failed to link style selection to user: ${updateResponse.statusText}`)
-// }
-// return updateResponse.json()
+    const existingRecord = await checkExistingRecord("preference-answers", userId);
+    const payload = {
+        data: {
+            selectedStyles,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("preference-answers", payload, existingRecord);
 }
 async function submitPreferenceAnswers(data) {
     const token = getAuthToken();
@@ -296,55 +270,14 @@ async function submitPreferenceAnswers(data) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/preference-answers`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                fit: data.fit,
-                dailyStyle: data.dailyStyle,
-                shoes: data.shoes
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create preference answers: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update to link to user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/preference-answers/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link preference answers to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("preference-answers", userId);
+    const payload = {
+        data: {
+            style: Object.values(data),
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("preference-answers", payload, existingRecord);
 }
 async function uploadPhotoToStrapi(file) {
     const token = getAuthToken();
@@ -384,7 +317,8 @@ async function createPhotoUploadRecord(fileId, outlineData = {}, adjustedPhotoFi
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 2: Create photo-upload record with the file ID
+    //alert(fileId)
+    const existingRecord = await checkExistingRecord("photo-uploads", userId);
     const payload = {
         data: {
             photo: fileId,
@@ -392,32 +326,10 @@ async function createPhotoUploadRecord(fileId, outlineData = {}, adjustedPhotoFi
             user: Number(userId)
         }
     };
-    // Add adjusted photo if provided
     if (adjustedPhotoFileId) {
         payload.data.adjustedPhoto = adjustedPhotoFileId;
     }
-    const createResponse = await fetch(`${STRAPI_URL}/api/photo-uploads`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(payload)
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        const errorData = await createResponse.json();
-        console.error("[v0] Photo upload creation error:", errorData);
-        throw new Error(`Failed to create photo upload record: ${createResponse.statusText}`);
-    }
-    const result = await createResponse.json();
-    console.log("[v0] Photo upload record created:", result);
-    return result;
+    return createOrUpdateRecord("photo-uploads", payload, existingRecord);
 }
 async function getPhotoUploadData() {
     const token = getAuthToken();
@@ -488,6 +400,75 @@ async function getUserBodyInfo() {
     const data = await response.json();
     return data.data && data.data.length > 0 ? data.data[0] : null;
 }
+async function getUserBodyConditions() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/body-conditions?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch body conditions: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function getUserStyleSelection() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/style-selections?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch style selection: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function getUserPreferenceAnswers() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/preference-answers?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch preference answers: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
 async function fetchOnboardingData() {
     const token = getAuthToken();
     const userId = getUserId();
@@ -516,7 +497,6 @@ async function fetchOnboardingData() {
             }
         })
     ]);
-    // Check for auth errors in any response
     if (bodyInfoRes.status === 401 || bodyInfoRes.status === 403 || conditionsRes.status === 401 || conditionsRes.status === 403 || stylesRes.status === 401 || stylesRes.status === 403 || prefsRes.status === 401 || prefsRes.status === 403) {
         handleAuthError({
             status: 401
@@ -581,7 +561,6 @@ function AdjustOutlinePage() {
             y: 30,
             label: "Right Shoulder"
         },
-        //{ id: "waist", x: 50, y: 45, label: "Waist" },
         {
             id: "ankle",
             x: 50,
@@ -593,21 +572,11 @@ function AdjustOutlinePage() {
     const [hoveredPoint, setHoveredPoint] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const [zoom, setZoom] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(100);
     const [isSaving, setIsSaving] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [isLoadingData, setIsLoadingData] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(true);
     const [error, setError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
     const containerRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
     const imgRef = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRef"])(null);
     const router = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRouter"])();
-    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
-        const savedPhoto = sessionStorage.getItem("uploadedPhoto");
-        const savedFileId = sessionStorage.getItem("uploadedPhotoFileId");
-        if (savedPhoto) {
-            setPhoto(savedPhoto);
-        }
-        if (savedFileId) {
-            setFileId(Number(savedFileId));
-            console.log("[v0] File ID loaded from session:", savedFileId);
-        }
-    }, []);
     const defaultPoints = [
         {
             id: "top",
@@ -627,7 +596,6 @@ function AdjustOutlinePage() {
             y: 30,
             label: "Right Shoulder"
         },
-        // { id: "waist", x: 50, y: 45, label: "Waist" },
         {
             id: "ankle",
             x: 50,
@@ -635,6 +603,32 @@ function AdjustOutlinePage() {
             label: "Ankle"
         }
     ];
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const loadExistingData = async ()=>{
+            try {
+                const savedPhoto = sessionStorage.getItem("uploadedPhoto");
+                const savedFileId = sessionStorage.getItem("uploadedPhotoFileId");
+                if (savedPhoto) {
+                    setPhoto(savedPhoto);
+                }
+                if (savedFileId) {
+                    setFileId(Number(savedFileId));
+                    console.log("[v0] File ID loaded from session:", savedFileId);
+                }
+                // Try to load existing outline data from Strapi
+                const existingPhotoData = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$strapi$2d$client$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["getPhotoUploadData"])();
+                if (existingPhotoData?.outlineData?.points) {
+                    setPoints(existingPhotoData.outlineData.points);
+                    console.log("[v0] Loaded existing outline points:", existingPhotoData.outlineData.points);
+                }
+            } catch (error) {
+                console.error("Error loading outline data:", error);
+            } finally{
+                setIsLoadingData(false);
+            }
+        };
+        loadExistingData();
+    }, []);
     const handleMouseDown = (pointId, e)=>{
         e.stopPropagation();
         setDraggingPoint(pointId);
@@ -659,28 +653,21 @@ function AdjustOutlinePage() {
     };
     const generateOutlinePath = ()=>{
         if (points.length === 0) return "";
-        // Sort all points by Y (top to bottom)
         const sorted = [
             ...points
         ].sort((a, b)=>a.y - b.y);
-        // Start from the topmost point
         let path = `M ${sorted[0].x} ${sorted[0].y}`;
-        // Find the topmost point's X position to determine starting side
         const topPoint = sorted[0];
         const isTopOnRight = topPoint.x >= 50;
-        // Draw right side (from top to bottom) - points with x >= 50
         const rightSide = sorted.filter((p)=>p.x >= 50);
-        // Only skip the first point if it's actually the topmost point
         rightSide.forEach((p, i)=>{
-            if (isTopOnRight && i === 0) return; // Skip only if this is the starting point
+            if (isTopOnRight && i === 0) return;
             path += ` L ${p.x} ${p.y}`;
         });
-        // Draw left side (from bottom to top) - points with x < 50
         const leftSide = sorted.filter((p)=>p.x < 50).reverse();
         leftSide.forEach((p)=>{
             path += ` L ${p.x} ${p.y}`;
         });
-        // Close the path
         path += " Z";
         console.log("[v0] Generated path:", path, "with", sorted.length, "points, rightSide:", rightSide.length, "leftSide:", leftSide.length);
         return path;
@@ -703,7 +690,6 @@ function AdjustOutlinePage() {
             };
             console.log("[v0] Creating photo upload record with file ID:", fileId);
             await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$strapi$2d$client$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["createPhotoUploadRecord"])(fileId, outlineData);
-            // Store outline data in sessionStorage for future reference
             sessionStorage.setItem("outlineData", JSON.stringify(outlineData));
             router.push("/onboarding/style-selection");
         } catch (err) {
@@ -712,6 +698,23 @@ function AdjustOutlinePage() {
             setIsSaving(false);
         }
     };
+    if (isLoadingData) {
+        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "space-y-8 flex items-center justify-center min-h-96",
+            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "text-muted-foreground",
+                children: "Loading your outline..."
+            }, void 0, false, {
+                fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
+                lineNumber: 180,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
+            lineNumber: 179,
+            columnNumber: 7
+        }, this);
+    }
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "space-y-8",
         children: [
@@ -723,7 +726,7 @@ function AdjustOutlinePage() {
                         children: "Adjust your body outline"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 177,
+                        lineNumber: 188,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -731,13 +734,13 @@ function AdjustOutlinePage() {
                         children: "Drag the points to match your body shape"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 178,
+                        lineNumber: 189,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                lineNumber: 176,
+                lineNumber: 187,
                 columnNumber: 7
             }, this),
             error && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -747,12 +750,12 @@ function AdjustOutlinePage() {
                     children: error
                 }, void 0, false, {
                     fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                    lineNumber: 183,
+                    lineNumber: 194,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                lineNumber: 182,
+                lineNumber: 193,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -776,7 +779,7 @@ function AdjustOutlinePage() {
                         }
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 200,
+                        lineNumber: 210,
                         columnNumber: 11
                     }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "flex items-center justify-center h-full w-full text-muted-foreground",
@@ -784,12 +787,12 @@ function AdjustOutlinePage() {
                             children: "No photo uploaded. Please go back and upload a photo."
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                            lineNumber: 211,
+                            lineNumber: 221,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 210,
+                        lineNumber: 220,
                         columnNumber: 11
                     }, this),
                     photo && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -810,7 +813,7 @@ function AdjustOutlinePage() {
                                 opacity: "0.8"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                                lineNumber: 225,
+                                lineNumber: 235,
                                 columnNumber: 13
                             }, this),
                             points.map((point)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("g", {
@@ -831,7 +834,7 @@ function AdjustOutlinePage() {
                                             onMouseLeave: ()=>setHoveredPoint(null)
                                         }, void 0, false, {
                                             fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                                            lineNumber: 236,
+                                            lineNumber: 246,
                                             columnNumber: 17
                                         }, this),
                                         hoveredPoint === point.id && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("text", {
@@ -851,25 +854,25 @@ function AdjustOutlinePage() {
                                             children: point.label
                                         }, void 0, false, {
                                             fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                                            lineNumber: 251,
+                                            lineNumber: 261,
                                             columnNumber: 19
                                         }, this)
                                     ]
                                 }, point.id, true, {
                                     fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                                    lineNumber: 235,
+                                    lineNumber: 245,
                                     columnNumber: 15
                                 }, this))
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 216,
+                        lineNumber: 226,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                lineNumber: 187,
+                lineNumber: 198,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -885,14 +888,14 @@ function AdjustOutlinePage() {
                                 className: "w-4 h-4"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                                lineNumber: 283,
+                                lineNumber: 293,
                                 columnNumber: 11
                             }, this),
                             "Zoom Out"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 277,
+                        lineNumber: 287,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$button$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Button"], {
@@ -905,14 +908,14 @@ function AdjustOutlinePage() {
                                 className: "w-4 h-4"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                                lineNumber: 287,
+                                lineNumber: 297,
                                 columnNumber: 11
                             }, this),
                             "Reset"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 286,
+                        lineNumber: 296,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$button$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Button"], {
@@ -925,20 +928,20 @@ function AdjustOutlinePage() {
                                 className: "w-4 h-4"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                                lineNumber: 296,
+                                lineNumber: 306,
                                 columnNumber: 11
                             }, this),
                             "Zoom In"
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 290,
+                        lineNumber: 300,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                lineNumber: 276,
+                lineNumber: 286,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -954,12 +957,12 @@ function AdjustOutlinePage() {
                             children: "Back"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                            lineNumber: 304,
+                            lineNumber: 314,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 303,
+                        lineNumber: 313,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -973,24 +976,24 @@ function AdjustOutlinePage() {
                             children: isSaving ? "Saving..." : "Next"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                            lineNumber: 309,
+                            lineNumber: 319,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                        lineNumber: 308,
+                        lineNumber: 318,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-                lineNumber: 302,
+                lineNumber: 312,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/onboarding/adjust-outline/page.tsx",
-        lineNumber: 175,
+        lineNumber: 186,
         columnNumber: 5
     }, this);
 }

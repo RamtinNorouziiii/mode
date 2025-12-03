@@ -290,10 +290,16 @@ __turbopack_context__.s([
     ()=>getPhotoUploadData,
     "getStyleAnalysis",
     ()=>getStyleAnalysis,
+    "getUserBodyConditions",
+    ()=>getUserBodyConditions,
     "getUserBodyInfo",
     ()=>getUserBodyInfo,
     "getUserId",
     ()=>getUserId,
+    "getUserPreferenceAnswers",
+    ()=>getUserPreferenceAnswers,
+    "getUserStyleSelection",
+    ()=>getUserStyleSelection,
     "submitBodyConditions",
     ()=>submitBodyConditions,
     "submitBodyInfo",
@@ -302,10 +308,12 @@ __turbopack_context__.s([
     ()=>submitPreferenceAnswers,
     "submitStyleSelection",
     ()=>submitStyleSelection,
+    "submitpreferenceAnswerSelection",
+    ()=>submitpreferenceAnswerSelection,
     "uploadPhotoToStrapi",
     ()=>uploadPhotoToStrapi
 ]);
-const STRAPI_URL = ("TURBOPACK compile-time value", "https://strapi-1-qxuu.onrender.com") || "https://strapi-1-qxuu.onrender.com";
+const STRAPI_URL = ("TURBOPACK compile-time value", "http://localhost:1337") || "http://localhost:1337";
 function getAuthToken() {
     if ("TURBOPACK compile-time falsy", 0) //TURBOPACK unreachable
     ;
@@ -322,65 +330,93 @@ function handleAuthError(error) {
         ;
     }
 }
+async function checkExistingRecord(collectionName, userId) {
+    const token = getAuthToken();
+    if (!token) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/${collectionName}?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to check existing record: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function createOrUpdateRecord(collectionName, payload, existingRecord) {
+    const token = getAuthToken();
+    if (!token) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+    };
+    if (existingRecord) {
+        // UPDATE
+        const response = await fetch(`${STRAPI_URL}/api/${collectionName}/${collectionName === "body-infos" ? existingRecord.id : existingRecord.documentId}`, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify(payload)
+        });
+        if (response.status === 401 || response.status === 403) {
+            handleAuthError({
+                status: response.status
+            });
+            throw new Error("Session expired. Please log in again.");
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to update record: ${response.statusText}`);
+        }
+        return response.json();
+    } else {
+        // CREATE
+        const response = await fetch(`${STRAPI_URL}/api/${collectionName}`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+        });
+        if (response.status === 401 || response.status === 403) {
+            handleAuthError({
+                status: response.status
+            });
+            throw new Error("Session expired. Please log in again.");
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to create record: ${response.statusText}`);
+        }
+        return response.json();
+    }
+}
 async function submitBodyInfo(data) {
     const token = getAuthToken();
     const userId = getUserId();
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create the record WITHOUT the user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/body-infos`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                gender: data.gender,
-                height: data.height,
-                weight: data.weight,
-                birthday: data.birthday,
-                foreheadColor: data.foreheadColor,
-                cheekColor: data.cheekColor,
-                chinColor: data.chinColor
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create body info: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update the record to attach it to the user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/body-infos/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link body info to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("body-infos", userId);
+    const payload = {
+        data: {
+            gender: data.gender,
+            height: data.height,
+            weight: data.weight,
+            birthday: data.birthday,
+            foreheadColor: data.foreheadColor,
+            cheekColor: data.cheekColor,
+            chinColor: data.chinColor,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("body-infos", payload, existingRecord);
 }
 async function submitBodyConditions(data) {
     const token = getAuthToken();
@@ -388,56 +424,17 @@ async function submitBodyConditions(data) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/body-conditions`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                pregnant: data.pregnant,
-                postSurgery: data.postSurgery,
-                hijab: data.hijab,
-                other: data.other || null
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create body conditions: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update to link to user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/body-conditions/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link body conditions to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("body-conditions", userId);
+    const payload = {
+        data: {
+            pregnant: data.pregnant,
+            postSurgery: data.postSurgery,
+            hijab: data.hijab,
+            other: data.other || null,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("body-conditions", payload, existingRecord);
 }
 async function submitStyleSelection(selectedStyles) {
     const token = getAuthToken();
@@ -445,52 +442,29 @@ async function submitStyleSelection(selectedStyles) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/style-selections`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                selectedStyles,
-                user: Number(userId)
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
+    const existingRecord = await checkExistingRecord("style-selections", userId);
+    const payload = {
+        data: {
+            selectedStyles,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("style-selections", payload, existingRecord);
+}
+async function submitpreferenceAnswerSelection(selectedStyles) {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
     }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create style selection: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-// STEP 2: Update to link to user
-// const updateResponse = await fetch(`${STRAPI_URL}/api/style-selections/${documentId}`, {
-//   method: "PUT",
-//   headers: {
-//     "Content-Type": "application/json",
-//     Authorization: `Bearer ${token}`,
-//   },
-//   body: JSON.stringify({
-//     data: {
-//       user: Number(userId),
-//     },
-//   }),
-// })
-// if (updateResponse.status === 401 || updateResponse.status === 403) {
-//   handleAuthError({ status: updateResponse.status })
-//   throw new Error("Session expired. Please log in again.")
-// }
-// if (!updateResponse.ok) {
-//   throw new Error(`Failed to link style selection to user: ${updateResponse.statusText}`)
-// }
-// return updateResponse.json()
+    const existingRecord = await checkExistingRecord("preference-answers", userId);
+    const payload = {
+        data: {
+            selectedStyles,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("preference-answers", payload, existingRecord);
 }
 async function submitPreferenceAnswers(data) {
     const token = getAuthToken();
@@ -498,55 +472,14 @@ async function submitPreferenceAnswers(data) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/preference-answers`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                fit: data.fit,
-                dailyStyle: data.dailyStyle,
-                shoes: data.shoes
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create preference answers: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update to link to user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/preference-answers/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link preference answers to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("preference-answers", userId);
+    const payload = {
+        data: {
+            style: Object.values(data),
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("preference-answers", payload, existingRecord);
 }
 async function uploadPhotoToStrapi(file) {
     const token = getAuthToken();
@@ -586,7 +519,8 @@ async function createPhotoUploadRecord(fileId, outlineData = {}, adjustedPhotoFi
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 2: Create photo-upload record with the file ID
+    //alert(fileId)
+    const existingRecord = await checkExistingRecord("photo-uploads", userId);
     const payload = {
         data: {
             photo: fileId,
@@ -594,32 +528,10 @@ async function createPhotoUploadRecord(fileId, outlineData = {}, adjustedPhotoFi
             user: Number(userId)
         }
     };
-    // Add adjusted photo if provided
     if (adjustedPhotoFileId) {
         payload.data.adjustedPhoto = adjustedPhotoFileId;
     }
-    const createResponse = await fetch(`${STRAPI_URL}/api/photo-uploads`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(payload)
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        const errorData = await createResponse.json();
-        console.error("[v0] Photo upload creation error:", errorData);
-        throw new Error(`Failed to create photo upload record: ${createResponse.statusText}`);
-    }
-    const result = await createResponse.json();
-    console.log("[v0] Photo upload record created:", result);
-    return result;
+    return createOrUpdateRecord("photo-uploads", payload, existingRecord);
 }
 async function getPhotoUploadData() {
     const token = getAuthToken();
@@ -690,6 +602,75 @@ async function getUserBodyInfo() {
     const data = await response.json();
     return data.data && data.data.length > 0 ? data.data[0] : null;
 }
+async function getUserBodyConditions() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/body-conditions?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch body conditions: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function getUserStyleSelection() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/style-selections?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch style selection: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function getUserPreferenceAnswers() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/preference-answers?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch preference answers: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
 async function fetchOnboardingData() {
     const token = getAuthToken();
     const userId = getUserId();
@@ -718,7 +699,6 @@ async function fetchOnboardingData() {
             }
         })
     ]);
-    // Check for auth errors in any response
     if (bodyInfoRes.status === 401 || bodyInfoRes.status === 403 || conditionsRes.status === 401 || conditionsRes.status === 403 || stylesRes.status === 401 || stylesRes.status === 403 || prefsRes.status === 401 || prefsRes.status === 403) {
         handleAuthError({
             status: 401
@@ -764,6 +744,7 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$strapi$2d$client$2e$t
 function BodyInfoPage() {
     const router = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRouter"])();
     const [isLoading, setIsLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [isLoadingData, setIsLoadingData] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(true);
     const [formData, setFormData] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])({
         gender: "",
         height: "",
@@ -790,6 +771,41 @@ function BodyInfoPage() {
         "Male",
         "Non-binary"
     ];
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useEffect"])(()=>{
+        const loadExistingData = async ()=>{
+            try {
+                const existingData = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$strapi$2d$client$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["getUserBodyInfo"])();
+                if (existingData) {
+                    setFormData({
+                        gender: existingData.gender || "",
+                        height: existingData.height?.toString() || "",
+                        weight: existingData.weight?.toString() || "",
+                        birthday: existingData.birthday || "",
+                        foreheadColor: existingData.foreheadColor || {
+                            r: 255,
+                            g: 204,
+                            b: 170
+                        },
+                        cheekColor: existingData.cheekColor || {
+                            r: 255,
+                            g: 179,
+                            b: 145
+                        },
+                        chinColor: existingData.chinColor || {
+                            r: 240,
+                            g: 192,
+                            b: 163
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error("Error loading body info:", error);
+            } finally{
+                setIsLoadingData(false);
+            }
+        };
+        loadExistingData();
+    }, []);
     const handleGenderSelect = (gender)=>{
         setFormData((prev)=>({
                 ...prev,
@@ -831,6 +847,23 @@ function BodyInfoPage() {
             setIsLoading(false);
         }
     };
+    if (isLoadingData) {
+        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "space-y-8 flex items-center justify-center min-h-96",
+            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "text-muted-foreground",
+                children: "Loading your information..."
+            }, void 0, false, {
+                fileName: "[project]/app/onboarding/body-info/page.tsx",
+                lineNumber: 95,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "[project]/app/onboarding/body-info/page.tsx",
+            lineNumber: 94,
+            columnNumber: 7
+        }, this);
+    }
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "space-y-8",
         children: [
@@ -841,12 +874,12 @@ function BodyInfoPage() {
                     children: "Tell us about yourself"
                 }, void 0, false, {
                     fileName: "[project]/app/onboarding/body-info/page.tsx",
-                    lineNumber: 69,
+                    lineNumber: 103,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                lineNumber: 68,
+                lineNumber: 102,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -860,7 +893,7 @@ function BodyInfoPage() {
                                 children: "Gender"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 75,
+                                lineNumber: 109,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -871,18 +904,18 @@ function BodyInfoPage() {
                                         children: option
                                     }, option, false, {
                                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                        lineNumber: 78,
+                                        lineNumber: 112,
                                         columnNumber: 15
                                     }, this))
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 76,
+                                lineNumber: 110,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                        lineNumber: 74,
+                        lineNumber: 108,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -894,7 +927,7 @@ function BodyInfoPage() {
                                 children: "Height (cm)"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 95,
+                                lineNumber: 129,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -906,13 +939,13 @@ function BodyInfoPage() {
                                 className: "w-full px-4 py-3 border border-input rounded-xl bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 98,
+                                lineNumber: 132,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                        lineNumber: 94,
+                        lineNumber: 128,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -924,7 +957,7 @@ function BodyInfoPage() {
                                 children: "Weight (kg)"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 110,
+                                lineNumber: 144,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -936,13 +969,13 @@ function BodyInfoPage() {
                                 className: "w-full px-4 py-3 border border-input rounded-xl bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 113,
+                                lineNumber: 147,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                        lineNumber: 109,
+                        lineNumber: 143,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -955,7 +988,7 @@ function BodyInfoPage() {
                                         children: "Skin Tone Detection"
                                     }, void 0, false, {
                                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                        lineNumber: 125,
+                                        lineNumber: 159,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -963,13 +996,13 @@ function BodyInfoPage() {
                                         children: "Select colors from three areas of your face using the color pickers below."
                                     }, void 0, false, {
                                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                        lineNumber: 126,
+                                        lineNumber: 160,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 124,
+                                lineNumber: 158,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -981,7 +1014,7 @@ function BodyInfoPage() {
                                         onChange: (color)=>handleColorChange("foreheadColor", color)
                                     }, void 0, false, {
                                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                        lineNumber: 132,
+                                        lineNumber: 166,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$onboarding$2f$skin$2d$tone$2d$color$2d$selector$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["SkinToneColorSelector"], {
@@ -990,7 +1023,7 @@ function BodyInfoPage() {
                                         onChange: (color)=>handleColorChange("cheekColor", color)
                                     }, void 0, false, {
                                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                        lineNumber: 138,
+                                        lineNumber: 172,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$onboarding$2f$skin$2d$tone$2d$color$2d$selector$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["SkinToneColorSelector"], {
@@ -999,19 +1032,19 @@ function BodyInfoPage() {
                                         onChange: (color)=>handleColorChange("chinColor", color)
                                     }, void 0, false, {
                                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                        lineNumber: 144,
+                                        lineNumber: 178,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 131,
+                                lineNumber: 165,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                        lineNumber: 123,
+                        lineNumber: 157,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1023,7 +1056,7 @@ function BodyInfoPage() {
                                 children: "Birthday"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 154,
+                                lineNumber: 188,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1034,19 +1067,19 @@ function BodyInfoPage() {
                                 className: "w-full px-4 py-3 border border-input rounded-xl bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                                lineNumber: 157,
+                                lineNumber: 191,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                        lineNumber: 153,
+                        lineNumber: 187,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                lineNumber: 72,
+                lineNumber: 106,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1062,12 +1095,12 @@ function BodyInfoPage() {
                             children: "Back"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/body-info/page.tsx",
-                            lineNumber: 170,
+                            lineNumber: 204,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                        lineNumber: 169,
+                        lineNumber: 203,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1081,24 +1114,24 @@ function BodyInfoPage() {
                             children: isLoading ? "Saving..." : "Continue"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/body-info/page.tsx",
-                            lineNumber: 175,
+                            lineNumber: 209,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/body-info/page.tsx",
-                        lineNumber: 174,
+                        lineNumber: 208,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/body-info/page.tsx",
-                lineNumber: 168,
+                lineNumber: 202,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/onboarding/body-info/page.tsx",
-        lineNumber: 67,
+        lineNumber: 101,
         columnNumber: 5
     }, this);
 }

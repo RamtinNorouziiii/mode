@@ -1,11 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import Link from "next/link"
-import { submitPreferenceAnswers } from "@/lib/strapi-client"
+import { submitPreferenceAnswers, getUserPreferenceAnswers } from "@/lib/strapi-client"
 
 interface Question {
   id: string
@@ -42,7 +42,33 @@ const questions: Question[] = [
 export default function PreferencesPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [isLoadingData, setIsLoadingData] = useState(true)
   const [answers, setAnswers] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    const loadExistingAnswers = async () => {
+      try {
+        const existingAnswers = await getUserPreferenceAnswers()
+        if (existingAnswers?.style && Array.isArray(existingAnswers.style)) {
+          const answersMap: Record<string, string> = {}
+          const styleArray = existingAnswers.style as string[]
+
+          // Map the style array back to question IDs based on order
+          if (styleArray.length >= 1) answersMap.fit = styleArray[0]
+          if (styleArray.length >= 2) answersMap.style = styleArray[1]
+          if (styleArray.length >= 3) answersMap.shoes = styleArray[2]
+
+          setAnswers(answersMap)
+        }
+      } catch (error) {
+        console.error("Error loading preference answers:", error)
+      } finally {
+        setIsLoadingData(false)
+      }
+    }
+
+    loadExistingAnswers()
+  }, [])
 
   const handleSelectAnswer = (questionId: string, option: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: option }))
@@ -54,12 +80,9 @@ export default function PreferencesPage() {
     if (!isComplete) return
 
     setIsLoading(true)
+
     try {
-      await submitPreferenceAnswers({
-        fit: answers.fit,
-        dailyStyle: answers.style,
-        shoes: answers.shoes,
-      })
+      await submitPreferenceAnswers(answers)
 
       router.push("/onboarding/loading")
     } catch (error) {
@@ -68,6 +91,14 @@ export default function PreferencesPage() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  if (isLoadingData) {
+    return (
+      <div className="space-y-8 flex items-center justify-center min-h-96">
+        <p className="text-muted-foreground">Loading your preferences...</p>
+      </div>
+    )
   }
 
   return (

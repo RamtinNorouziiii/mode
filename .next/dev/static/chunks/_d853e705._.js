@@ -97,10 +97,16 @@ __turbopack_context__.s([
     ()=>getPhotoUploadData,
     "getStyleAnalysis",
     ()=>getStyleAnalysis,
+    "getUserBodyConditions",
+    ()=>getUserBodyConditions,
     "getUserBodyInfo",
     ()=>getUserBodyInfo,
     "getUserId",
     ()=>getUserId,
+    "getUserPreferenceAnswers",
+    ()=>getUserPreferenceAnswers,
+    "getUserStyleSelection",
+    ()=>getUserStyleSelection,
     "submitBodyConditions",
     ()=>submitBodyConditions,
     "submitBodyInfo",
@@ -109,6 +115,8 @@ __turbopack_context__.s([
     ()=>submitPreferenceAnswers,
     "submitStyleSelection",
     ()=>submitStyleSelection,
+    "submitpreferenceAnswerSelection",
+    ()=>submitpreferenceAnswerSelection,
     "uploadPhotoToStrapi",
     ()=>uploadPhotoToStrapi
 ]);
@@ -137,65 +145,93 @@ function handleAuthError(error) {
         }
     }
 }
+async function checkExistingRecord(collectionName, userId) {
+    const token = getAuthToken();
+    if (!token) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/${collectionName}?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to check existing record: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function createOrUpdateRecord(collectionName, payload, existingRecord) {
+    const token = getAuthToken();
+    if (!token) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+    };
+    if (existingRecord) {
+        // UPDATE
+        const response = await fetch(`${STRAPI_URL}/api/${collectionName}/${collectionName === "body-infos" ? existingRecord.id : existingRecord.documentId}`, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify(payload)
+        });
+        if (response.status === 401 || response.status === 403) {
+            handleAuthError({
+                status: response.status
+            });
+            throw new Error("Session expired. Please log in again.");
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to update record: ${response.statusText}`);
+        }
+        return response.json();
+    } else {
+        // CREATE
+        const response = await fetch(`${STRAPI_URL}/api/${collectionName}`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(payload)
+        });
+        if (response.status === 401 || response.status === 403) {
+            handleAuthError({
+                status: response.status
+            });
+            throw new Error("Session expired. Please log in again.");
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to create record: ${response.statusText}`);
+        }
+        return response.json();
+    }
+}
 async function submitBodyInfo(data) {
     const token = getAuthToken();
     const userId = getUserId();
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create the record WITHOUT the user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/body-infos`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                gender: data.gender,
-                height: data.height,
-                weight: data.weight,
-                birthday: data.birthday,
-                foreheadColor: data.foreheadColor,
-                cheekColor: data.cheekColor,
-                chinColor: data.chinColor
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create body info: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update the record to attach it to the user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/body-infos/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link body info to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("body-infos", userId);
+    const payload = {
+        data: {
+            gender: data.gender,
+            height: data.height,
+            weight: data.weight,
+            birthday: data.birthday,
+            foreheadColor: data.foreheadColor,
+            cheekColor: data.cheekColor,
+            chinColor: data.chinColor,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("body-infos", payload, existingRecord);
 }
 async function submitBodyConditions(data) {
     const token = getAuthToken();
@@ -203,56 +239,17 @@ async function submitBodyConditions(data) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/body-conditions`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                pregnant: data.pregnant,
-                postSurgery: data.postSurgery,
-                hijab: data.hijab,
-                other: data.other || null
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create body conditions: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update to link to user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/body-conditions/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link body conditions to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("body-conditions", userId);
+    const payload = {
+        data: {
+            pregnant: data.pregnant,
+            postSurgery: data.postSurgery,
+            hijab: data.hijab,
+            other: data.other || null,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("body-conditions", payload, existingRecord);
 }
 async function submitStyleSelection(selectedStyles) {
     const token = getAuthToken();
@@ -260,52 +257,29 @@ async function submitStyleSelection(selectedStyles) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/style-selections`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                selectedStyles,
-                user: Number(userId)
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
+    const existingRecord = await checkExistingRecord("style-selections", userId);
+    const payload = {
+        data: {
+            selectedStyles,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("style-selections", payload, existingRecord);
+}
+async function submitpreferenceAnswerSelection(selectedStyles) {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
     }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create style selection: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-// STEP 2: Update to link to user
-// const updateResponse = await fetch(`${STRAPI_URL}/api/style-selections/${documentId}`, {
-//   method: "PUT",
-//   headers: {
-//     "Content-Type": "application/json",
-//     Authorization: `Bearer ${token}`,
-//   },
-//   body: JSON.stringify({
-//     data: {
-//       user: Number(userId),
-//     },
-//   }),
-// })
-// if (updateResponse.status === 401 || updateResponse.status === 403) {
-//   handleAuthError({ status: updateResponse.status })
-//   throw new Error("Session expired. Please log in again.")
-// }
-// if (!updateResponse.ok) {
-//   throw new Error(`Failed to link style selection to user: ${updateResponse.statusText}`)
-// }
-// return updateResponse.json()
+    const existingRecord = await checkExistingRecord("preference-answers", userId);
+    const payload = {
+        data: {
+            selectedStyles,
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("preference-answers", payload, existingRecord);
 }
 async function submitPreferenceAnswers(data) {
     const token = getAuthToken();
@@ -313,55 +287,14 @@ async function submitPreferenceAnswers(data) {
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 1: Create without user relation
-    const createResponse = await fetch(`${STRAPI_URL}/api/preference-answers`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                fit: data.fit,
-                dailyStyle: data.dailyStyle,
-                shoes: data.shoes
-            }
-        })
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        throw new Error(`Failed to create preference answers: ${createResponse.statusText}`);
-    }
-    const createData = await createResponse.json();
-    const documentId = createData.data.id;
-    // STEP 2: Update to link to user
-    const updateResponse = await fetch(`${STRAPI_URL}/api/preference-answers/${documentId}`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-            data: {
-                user: Number(userId)
-            }
-        })
-    });
-    if (updateResponse.status === 401 || updateResponse.status === 403) {
-        handleAuthError({
-            status: updateResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!updateResponse.ok) {
-        throw new Error(`Failed to link preference answers to user: ${updateResponse.statusText}`);
-    }
-    return updateResponse.json();
+    const existingRecord = await checkExistingRecord("preference-answers", userId);
+    const payload = {
+        data: {
+            style: Object.values(data),
+            user: Number(userId)
+        }
+    };
+    return createOrUpdateRecord("preference-answers", payload, existingRecord);
 }
 async function uploadPhotoToStrapi(file) {
     const token = getAuthToken();
@@ -401,7 +334,8 @@ async function createPhotoUploadRecord(fileId, outlineData = {}, adjustedPhotoFi
     if (!token || !userId) {
         throw new Error("Authentication required. Please log in first.");
     }
-    // STEP 2: Create photo-upload record with the file ID
+    //alert(fileId)
+    const existingRecord = await checkExistingRecord("photo-uploads", userId);
     const payload = {
         data: {
             photo: fileId,
@@ -409,32 +343,10 @@ async function createPhotoUploadRecord(fileId, outlineData = {}, adjustedPhotoFi
             user: Number(userId)
         }
     };
-    // Add adjusted photo if provided
     if (adjustedPhotoFileId) {
         payload.data.adjustedPhoto = adjustedPhotoFileId;
     }
-    const createResponse = await fetch(`${STRAPI_URL}/api/photo-uploads`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(payload)
-    });
-    if (createResponse.status === 401 || createResponse.status === 403) {
-        handleAuthError({
-            status: createResponse.status
-        });
-        throw new Error("Session expired. Please log in again.");
-    }
-    if (!createResponse.ok) {
-        const errorData = await createResponse.json();
-        console.error("[v0] Photo upload creation error:", errorData);
-        throw new Error(`Failed to create photo upload record: ${createResponse.statusText}`);
-    }
-    const result = await createResponse.json();
-    console.log("[v0] Photo upload record created:", result);
-    return result;
+    return createOrUpdateRecord("photo-uploads", payload, existingRecord);
 }
 async function getPhotoUploadData() {
     const token = getAuthToken();
@@ -505,6 +417,75 @@ async function getUserBodyInfo() {
     const data = await response.json();
     return data.data && data.data.length > 0 ? data.data[0] : null;
 }
+async function getUserBodyConditions() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/body-conditions?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch body conditions: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function getUserStyleSelection() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/style-selections?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch style selection: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
+async function getUserPreferenceAnswers() {
+    const token = getAuthToken();
+    const userId = getUserId();
+    if (!token || !userId) {
+        throw new Error("Authentication required. Please log in first.");
+    }
+    const response = await fetch(`${STRAPI_URL}/api/preference-answers?filters[user][id][$eq]=${userId}`, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    if (response.status === 401 || response.status === 403) {
+        handleAuthError({
+            status: response.status
+        });
+        throw new Error("Session expired. Please log in again.");
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch preference answers: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data && data.data.length > 0 ? data.data[0] : null;
+}
 async function fetchOnboardingData() {
     const token = getAuthToken();
     const userId = getUserId();
@@ -533,7 +514,6 @@ async function fetchOnboardingData() {
             }
         })
     ]);
-    // Check for auth errors in any response
     if (bodyInfoRes.status === 401 || bodyInfoRes.status === 403 || conditionsRes.status === 401 || conditionsRes.status === 403 || stylesRes.status === 401 || stylesRes.status === 403 || prefsRes.status === 401 || prefsRes.status === 403) {
         handleAuthError({
             status: 401
@@ -562,6 +542,7 @@ __turbopack_context__.s([
     "default",
     ()=>UploadPhotoPage
 ]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = /*#__PURE__*/ __turbopack_context__.i("[project]/node_modules/next/dist/build/polyfills/process.js [app-client] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/compiled/react/jsx-dev-runtime.js [app-client] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/compiled/react/index.js [app-client] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$button$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/components/ui/button.tsx [app-client] (ecmascript)");
@@ -576,14 +557,39 @@ var _s = __turbopack_context__.k.signature();
 ;
 ;
 ;
+const STRAPI_URL = ("TURBOPACK compile-time value", "http://localhost:1337");
 function UploadPhotoPage() {
     _s();
     const [isDragging, setIsDragging] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const [image, setImage] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [file, setFile] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [isUploading, setIsUploading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [isLoadingData, setIsLoadingData] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(true);
     const [error, setError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [hasSavedPhoto, setHasSavedPhoto] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const router = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRouter"])();
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
+        "UploadPhotoPage.useEffect": ()=>{
+            const loadExistingPhoto = {
+                "UploadPhotoPage.useEffect.loadExistingPhoto": async ()=>{
+                    try {
+                        const existingPhoto = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$strapi$2d$client$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["getPhotoUploadData"])();
+                        if (existingPhoto?.photo?.url) {
+                            setImage(STRAPI_URL + existingPhoto.photo.url);
+                            setHasSavedPhoto(true);
+                            sessionStorage.setItem("uploadedPhoto", STRAPI_URL + existingPhoto.photo.url);
+                            sessionStorage.setItem("uploadedPhotoFileId", existingPhoto.photo.id);
+                        }
+                    } catch (error) {
+                        console.error("Error loading existing photo:", error);
+                    } finally{
+                        setIsLoadingData(false);
+                    }
+                }
+            }["UploadPhotoPage.useEffect.loadExistingPhoto"];
+            loadExistingPhoto();
+        }
+    }["UploadPhotoPage.useEffect"], []);
     const handleDragOver = (e)=>{
         e.preventDefault();
         setIsDragging(true);
@@ -612,15 +618,16 @@ function UploadPhotoPage() {
         reader.readAsDataURL(selectedFile);
     };
     const handleNext = async ()=>{
-        if (!image || !file) return;
+        if (!image || !file && !hasSavedPhoto) return;
         setIsUploading(true);
         setError(null);
         try {
-            const fileId = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$strapi$2d$client$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["uploadPhotoToStrapi"])(file);
-            console.log("[v0] File uploaded with ID:", fileId);
-            // Store file ID and photo in session for adjust-outline page
-            sessionStorage.setItem("uploadedPhotoFileId", String(fileId));
-            sessionStorage.setItem("uploadedPhoto", image);
+            if (file) {
+                const fileId = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$lib$2f$strapi$2d$client$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__["uploadPhotoToStrapi"])(file);
+                console.log("[v0] File uploaded with ID:", fileId);
+                sessionStorage.setItem("uploadedPhotoFileId", String(fileId));
+                sessionStorage.setItem("uploadedPhoto", image);
+            }
             router.push("/onboarding/adjust-outline");
         } catch (err) {
             console.error("[v0] Photo upload error:", err);
@@ -628,6 +635,23 @@ function UploadPhotoPage() {
             setIsUploading(false);
         }
     };
+    if (isLoadingData) {
+        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "space-y-8 flex items-center justify-center min-h-96",
+            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                className: "text-muted-foreground",
+                children: "Loading your photo..."
+            }, void 0, false, {
+                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
+                lineNumber: 98,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "[project]/app/onboarding/upload-photo/page.tsx",
+            lineNumber: 97,
+            columnNumber: 7
+        }, this);
+    }
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
         className: "space-y-8",
         children: [
@@ -639,7 +663,7 @@ function UploadPhotoPage() {
                         children: "Upload your full-body photo"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                        lineNumber: 76,
+                        lineNumber: 106,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -647,13 +671,13 @@ function UploadPhotoPage() {
                         children: "Stand straight in good light, wear fitted clothes, and make sure your full body is visible."
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                        lineNumber: 77,
+                        lineNumber: 107,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                lineNumber: 75,
+                lineNumber: 105,
                 columnNumber: 7
             }, this),
             error && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -663,12 +687,12 @@ function UploadPhotoPage() {
                     children: error
                 }, void 0, false, {
                     fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                    lineNumber: 84,
+                    lineNumber: 114,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                lineNumber: 83,
+                lineNumber: 113,
                 columnNumber: 9
             }, this),
             image ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -686,12 +710,12 @@ function UploadPhotoPage() {
                             className: "w-full h-full object-cover"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                            lineNumber: 94,
+                            lineNumber: 124,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                        lineNumber: 90,
+                        lineNumber: 120,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$button$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Button"], {
@@ -701,18 +725,19 @@ function UploadPhotoPage() {
                         onClick: ()=>{
                             setImage(null);
                             setFile(null);
+                            setHasSavedPhoto(false);
                             setError(null);
                         },
                         children: "Upload Different Photo"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                        lineNumber: 100,
+                        lineNumber: 130,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                lineNumber: 89,
+                lineNumber: 119,
                 columnNumber: 9
             }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 onDragOver: handleDragOver,
@@ -720,203 +745,6 @@ function UploadPhotoPage() {
                 onDrop: handleDrop,
                 className: `border-2 border-dashed rounded-2xl p-12 text-center transition-colors ${isDragging ? "border-primary bg-accent/10" : "border-muted-foreground/30 hover:border-muted-foreground/60"}`,
                 children: [
-                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                        className: "mb-6 flex justify-center gap-4",
-                        children: [
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "text-center",
-                                children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
-                                        width: "60",
-                                        height: "120",
-                                        viewBox: "0 0 60 120",
-                                        className: "mx-auto mb-2 opacity-50",
-                                        children: [
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
-                                                cx: "30",
-                                                cy: "15",
-                                                r: "8",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 125,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "22",
-                                                y: "25",
-                                                width: "16",
-                                                height: "25",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 126,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "18",
-                                                y: "50",
-                                                width: "8",
-                                                height: "35",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 127,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "34",
-                                                y: "50",
-                                                width: "8",
-                                                height: "35",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 128,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "20",
-                                                y: "85",
-                                                width: "6",
-                                                height: "35",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 129,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "34",
-                                                y: "85",
-                                                width: "6",
-                                                height: "35",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 130,
-                                                columnNumber: 17
-                                            }, this)
-                                        ]
-                                    }, void 0, true, {
-                                        fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                        lineNumber: 124,
-                                        columnNumber: 15
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "text-xs text-muted-foreground",
-                                        children: "Female example"
-                                    }, void 0, false, {
-                                        fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                        lineNumber: 132,
-                                        columnNumber: 15
-                                    }, this)
-                                ]
-                            }, void 0, true, {
-                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                lineNumber: 123,
-                                columnNumber: 13
-                            }, this),
-                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                className: "text-center",
-                                children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
-                                        width: "60",
-                                        height: "120",
-                                        viewBox: "0 0 60 120",
-                                        className: "mx-auto mb-2 opacity-50",
-                                        children: [
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("circle", {
-                                                cx: "30",
-                                                cy: "15",
-                                                r: "8",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 136,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "22",
-                                                y: "25",
-                                                width: "16",
-                                                height: "30",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 137,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "16",
-                                                y: "55",
-                                                width: "10",
-                                                height: "35",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 138,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "34",
-                                                y: "55",
-                                                width: "10",
-                                                height: "35",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 139,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "18",
-                                                y: "90",
-                                                width: "7",
-                                                height: "30",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 140,
-                                                columnNumber: 17
-                                            }, this),
-                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("rect", {
-                                                x: "35",
-                                                y: "90",
-                                                width: "7",
-                                                height: "30",
-                                                fill: "currentColor"
-                                            }, void 0, false, {
-                                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                                lineNumber: 141,
-                                                columnNumber: 17
-                                            }, this)
-                                        ]
-                                    }, void 0, true, {
-                                        fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                        lineNumber: 135,
-                                        columnNumber: 15
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                        className: "text-xs text-muted-foreground",
-                                        children: "Male example"
-                                    }, void 0, false, {
-                                        fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                        lineNumber: 143,
-                                        columnNumber: 15
-                                    }, this)
-                                ]
-                            }, void 0, true, {
-                                fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                lineNumber: 134,
-                                columnNumber: 13
-                            }, this)
-                        ]
-                    }, void 0, true, {
-                        fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                        lineNumber: 122,
-                        columnNumber: 11
-                    }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
                         id: "file-upload",
                         type: "file",
@@ -925,7 +753,7 @@ function UploadPhotoPage() {
                         className: "hidden"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                        lineNumber: 146,
+                        lineNumber: 154,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
@@ -937,7 +765,7 @@ function UploadPhotoPage() {
                                 children: "📷"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                lineNumber: 148,
+                                lineNumber: 156,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -945,7 +773,7 @@ function UploadPhotoPage() {
                                 children: "Upload your photo"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                lineNumber: 149,
+                                lineNumber: 157,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -953,19 +781,19 @@ function UploadPhotoPage() {
                                 children: "Drag and drop or click to select"
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                                lineNumber: 150,
+                                lineNumber: 158,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                        lineNumber: 147,
+                        lineNumber: 155,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                lineNumber: 114,
+                lineNumber: 145,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -981,12 +809,12 @@ function UploadPhotoPage() {
                             children: "Back"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                            lineNumber: 158,
+                            lineNumber: 166,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                        lineNumber: 157,
+                        lineNumber: 165,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1000,28 +828,28 @@ function UploadPhotoPage() {
                             children: isUploading ? "Uploading..." : "Next"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                            lineNumber: 163,
+                            lineNumber: 171,
                             columnNumber: 11
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                        lineNumber: 162,
+                        lineNumber: 170,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-                lineNumber: 156,
+                lineNumber: 164,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/app/onboarding/upload-photo/page.tsx",
-        lineNumber: 74,
+        lineNumber: 104,
         columnNumber: 5
     }, this);
 }
-_s(UploadPhotoPage, "2L2Ph4HvFnRub33ZY28RdFdNm4M=", false, function() {
+_s(UploadPhotoPage, "1kw1we8u2waEVl1q0kpsFyHy9BQ=", false, function() {
     return [
         __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useRouter"]
     ];

@@ -1,20 +1,18 @@
 "use client"
 
 import type React from "react"
-
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ZoomIn, ZoomOut, RotateCcw } from "lucide-react"
-import { createPhotoUploadRecord } from "@/lib/strapi-client"
+import { createPhotoUploadRecord, getPhotoUploadData } from "@/lib/strapi-client"
 
 interface ControlPoint {
   id: string
   x: number
   y: number
   label: string
-
 }
 
 export default function AdjustOutlinePage() {
@@ -24,41 +22,56 @@ export default function AdjustOutlinePage() {
     { id: "top", x: 50, y: 20, label: "Top of Head" },
     { id: "shoulder-left", x: 25, y: 30, label: "Left Shoulder" },
     { id: "shoulder-right", x: 90, y: 30, label: "Right Shoulder" },
-    //{ id: "waist", x: 50, y: 45, label: "Waist" },
     { id: "ankle", x: 50, y: 95, label: "Ankle" },
   ])
 
   const [draggingPoint, setDraggingPoint] = useState<string | null>(null)
   const [hoveredPoint, setHoveredPoint] = useState<string | null>(null)
-
   const [zoom, setZoom] = useState(100)
   const [isSaving, setIsSaving] = useState(false)
+  const [isLoadingData, setIsLoadingData] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const router = useRouter()
 
-  useEffect(() => {
-    const savedPhoto = sessionStorage.getItem("uploadedPhoto")
-    const savedFileId = sessionStorage.getItem("uploadedPhotoFileId")
-
-    if (savedPhoto) {
-      setPhoto(savedPhoto)
-    }
-
-    if (savedFileId) {
-      setFileId(Number(savedFileId))
-      console.log("[v0] File ID loaded from session:", savedFileId)
-    }
-  }, [])
-
   const defaultPoints: ControlPoint[] = [
     { id: "top", x: 50, y: 20, label: "Top of Head" },
     { id: "shoulder-left", x: 25, y: 30, label: "Left Shoulder" },
     { id: "shoulder-right", x: 90, y: 30, label: "Right Shoulder" },
-   // { id: "waist", x: 50, y: 45, label: "Waist" },
     { id: "ankle", x: 50, y: 95, label: "Ankle" },
   ]
+
+  useEffect(() => {
+    const loadExistingData = async () => {
+      try {
+        const savedPhoto = sessionStorage.getItem("uploadedPhoto")
+        const savedFileId = sessionStorage.getItem("uploadedPhotoFileId")
+
+        if (savedPhoto) {
+          setPhoto(savedPhoto)
+        }
+
+        if (savedFileId) {
+          setFileId(Number(savedFileId))
+          console.log("[v0] File ID loaded from session:", savedFileId)
+        }
+
+        // Try to load existing outline data from Strapi
+        const existingPhotoData = await getPhotoUploadData()
+        if (existingPhotoData?.outlineData?.points) {
+          setPoints(existingPhotoData.outlineData.points)
+          console.log("[v0] Loaded existing outline points:", existingPhotoData.outlineData.points)
+        }
+      } catch (error) {
+        console.error("Error loading outline data:", error)
+      } finally {
+        setIsLoadingData(false)
+      }
+    }
+
+    loadExistingData()
+  }, [])
 
   const handleMouseDown = (pointId: string, e: React.MouseEvent) => {
     e.stopPropagation()
@@ -97,31 +110,23 @@ export default function AdjustOutlinePage() {
   const generateOutlinePath = (): string => {
     if (points.length === 0) return ""
 
-    // Sort all points by Y (top to bottom)
     const sorted = [...points].sort((a, b) => a.y - b.y)
-
-    // Start from the topmost point
     let path = `M ${sorted[0].x} ${sorted[0].y}`
 
-    // Find the topmost point's X position to determine starting side
     const topPoint = sorted[0]
     const isTopOnRight = topPoint.x >= 50
 
-    // Draw right side (from top to bottom) - points with x >= 50
     const rightSide = sorted.filter((p) => p.x >= 50)
-    // Only skip the first point if it's actually the topmost point
     rightSide.forEach((p, i) => {
-      if (isTopOnRight && i === 0) return // Skip only if this is the starting point
+      if (isTopOnRight && i === 0) return
       path += ` L ${p.x} ${p.y}`
     })
 
-    // Draw left side (from bottom to top) - points with x < 50
     const leftSide = sorted.filter((p) => p.x < 50).reverse()
     leftSide.forEach((p) => {
       path += ` L ${p.x} ${p.y}`
     })
 
-    // Close the path
     path += " Z"
 
     console.log(
@@ -136,7 +141,6 @@ export default function AdjustOutlinePage() {
     )
     return path
   }
-
 
   const handleNext = async () => {
     if (!fileId) {
@@ -160,7 +164,6 @@ export default function AdjustOutlinePage() {
       console.log("[v0] Creating photo upload record with file ID:", fileId)
       await createPhotoUploadRecord(fileId, outlineData)
 
-      // Store outline data in sessionStorage for future reference
       sessionStorage.setItem("outlineData", JSON.stringify(outlineData))
 
       router.push("/onboarding/style-selection")
@@ -169,6 +172,14 @@ export default function AdjustOutlinePage() {
       setError(err.message || "Failed to save outline. Please try again.")
       setIsSaving(false)
     }
+  }
+
+  if (isLoadingData) {
+    return (
+      <div className="space-y-8 flex items-center justify-center min-h-96">
+        <p className="text-muted-foreground">Loading your outline...</p>
+      </div>
+    )
   }
 
   return (
@@ -195,7 +206,6 @@ export default function AdjustOutlinePage() {
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
       >
-        {/* Photo displayed with object-fit contain */}
         {photo ? (
           <img
             ref={imgRef}
@@ -212,7 +222,7 @@ export default function AdjustOutlinePage() {
           </div>
         )}
 
-{photo && (
+        {photo && (
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none"
             style={{

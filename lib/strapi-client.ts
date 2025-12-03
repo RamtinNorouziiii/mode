@@ -1,5 +1,5 @@
 // Strapi client utility for API calls with authentication
-const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "https://strapi-1-qxuu.onrender.com"
+const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337"
 
 export interface RGBColor {
   r: number
@@ -41,6 +41,79 @@ function handleAuthError(error: any): void {
   }
 }
 
+async function checkExistingRecord(collectionName: string, userId: string): Promise<any> {
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error("Authentication required. Please log in first.")
+  }
+
+  const response = await fetch(`${STRAPI_URL}/api/${collectionName}?filters[user][id][$eq]=${userId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
+  if (response.status === 401 || response.status === 403) {
+    handleAuthError({ status: response.status })
+    throw new Error("Session expired. Please log in again.")
+  }
+
+  if (!response.ok) {
+    throw new Error(`Failed to check existing record: ${response.statusText}`)
+  }
+
+  const data = await response.json()
+  return data.data && data.data.length > 0 ? data.data[0] : null
+}
+
+async function createOrUpdateRecord(collectionName: string, payload: any, existingRecord: any | null): Promise<any> {
+  const token = getAuthToken()
+  if (!token) {
+    throw new Error("Authentication required. Please log in first.")
+  }
+
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  }
+
+  if (existingRecord) {
+    // UPDATE
+    const response = await fetch(`${STRAPI_URL}/api/${collectionName}/${ collectionName==="body-infos" ?existingRecord.id : existingRecord.documentId }`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify(payload),
+    })
+
+    if (response.status === 401 || response.status === 403) {
+      handleAuthError({ status: response.status })
+      throw new Error("Session expired. Please log in again.")
+    }
+
+    if (!response.ok) {
+      throw new Error(`Failed to update record: ${response.statusText}`)
+    }
+
+    return response.json()
+  } else {
+    // CREATE
+    const response = await fetch(`${STRAPI_URL}/api/${collectionName}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+    })
+
+    if (response.status === 401 || response.status === 403) {
+      handleAuthError({ status: response.status })
+      throw new Error("Session expired. Please log in again.")
+    }
+
+    if (!response.ok) {
+      throw new Error(`Failed to create record: ${response.statusText}`)
+    }
+
+    return response.json()
+  }
+}
+
 export async function submitBodyInfo(data: BodyInfoData): Promise<any> {
   const token = getAuthToken()
   const userId = getUserId()
@@ -49,62 +122,22 @@ export async function submitBodyInfo(data: BodyInfoData): Promise<any> {
     throw new Error("Authentication required. Please log in first.")
   }
 
-  // STEP 1: Create the record WITHOUT the user relation
-  const createResponse = await fetch(`${STRAPI_URL}/api/body-infos`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+  const existingRecord = await checkExistingRecord("body-infos", userId)
+
+  const payload = {
+    data: {
+      gender: data.gender,
+      height: data.height,
+      weight: data.weight,
+      birthday: data.birthday,
+      foreheadColor: data.foreheadColor,
+      cheekColor: data.cheekColor,
+      chinColor: data.chinColor,
+      user: Number(userId),
     },
-    body: JSON.stringify({
-      data: {
-        gender: data.gender,
-        height: data.height,
-        weight: data.weight,
-        birthday: data.birthday,
-        foreheadColor: data.foreheadColor,
-        cheekColor: data.cheekColor,
-        chinColor: data.chinColor,
-      },
-    }),
-  })
-
-  if (createResponse.status === 401 || createResponse.status === 403) {
-    handleAuthError({ status: createResponse.status })
-    throw new Error("Session expired. Please log in again.")
   }
 
-  if (!createResponse.ok) {
-    throw new Error(`Failed to create body info: ${createResponse.statusText}`)
-  }
-
-  const createData = await createResponse.json()
-  const documentId = createData.data.id
-
-  // STEP 2: Update the record to attach it to the user
-  const updateResponse = await fetch(`${STRAPI_URL}/api/body-infos/${documentId}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      data: {
-        user: Number(userId),
-      },
-    }),
-  })
-
-  if (updateResponse.status === 401 || updateResponse.status === 403) {
-    handleAuthError({ status: updateResponse.status })
-    throw new Error("Session expired. Please log in again.")
-  }
-
-  if (!updateResponse.ok) {
-    throw new Error(`Failed to link body info to user: ${updateResponse.statusText}`)
-  }
-
-  return updateResponse.json()
+  return createOrUpdateRecord("body-infos", payload, existingRecord)
 }
 
 export async function submitBodyConditions(data: {
@@ -120,59 +153,19 @@ export async function submitBodyConditions(data: {
     throw new Error("Authentication required. Please log in first.")
   }
 
-  // STEP 1: Create without user relation
-  const createResponse = await fetch(`${STRAPI_URL}/api/body-conditions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+  const existingRecord = await checkExistingRecord("body-conditions", userId)
+
+  const payload = {
+    data: {
+      pregnant: data.pregnant,
+      postSurgery: data.postSurgery,
+      hijab: data.hijab,
+      other: data.other || null,
+      user: Number(userId),
     },
-    body: JSON.stringify({
-      data: {
-        pregnant: data.pregnant,
-        postSurgery: data.postSurgery,
-        hijab: data.hijab,
-        other: data.other || null,
-      },
-    }),
-  })
-
-  if (createResponse.status === 401 || createResponse.status === 403) {
-    handleAuthError({ status: createResponse.status })
-    throw new Error("Session expired. Please log in again.")
   }
 
-  if (!createResponse.ok) {
-    throw new Error(`Failed to create body conditions: ${createResponse.statusText}`)
-  }
-
-  const createData = await createResponse.json()
-  const documentId = createData.data.id
-
-  // STEP 2: Update to link to user
-  const updateResponse = await fetch(`${STRAPI_URL}/api/body-conditions/${documentId}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      data: {
-        user: Number(userId),
-      },
-    }),
-  })
-
-  if (updateResponse.status === 401 || updateResponse.status === 403) {
-    handleAuthError({ status: updateResponse.status })
-    throw new Error("Session expired. Please log in again.")
-  }
-
-  if (!updateResponse.ok) {
-    throw new Error(`Failed to link body conditions to user: ${updateResponse.statusText}`)
-  }
-
-  return updateResponse.json()
+  return createOrUpdateRecord("body-conditions", payload, existingRecord)
 }
 
 export async function submitStyleSelection(selectedStyles: string[]): Promise<any> {
@@ -183,64 +176,19 @@ export async function submitStyleSelection(selectedStyles: string[]): Promise<an
     throw new Error("Authentication required. Please log in first.")
   }
 
-  // STEP 1: Create without user relation
-  const createResponse = await fetch(`${STRAPI_URL}/api/style-selections`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+  const existingRecord = await checkExistingRecord("style-selections", userId)
+
+  const payload = {
+    data: {
+      selectedStyles,
+      user: Number(userId),
     },
-    body: JSON.stringify({
-      data: {
-        selectedStyles,
-        user: Number(userId),
-      },
-    }),
-  })
-
-  if (createResponse.status === 401 || createResponse.status === 403) {
-    handleAuthError({ status: createResponse.status })
-    throw new Error("Session expired. Please log in again.")
   }
 
-  if (!createResponse.ok) {
-    throw new Error(`Failed to create style selection: ${createResponse.statusText}`)
-  }
-
-  const createData = await createResponse.json()
-  const documentId = createData.data.id
-
-  // STEP 2: Update to link to user
-  // const updateResponse = await fetch(`${STRAPI_URL}/api/style-selections/${documentId}`, {
-  //   method: "PUT",
-  //   headers: {
-  //     "Content-Type": "application/json",
-  //     Authorization: `Bearer ${token}`,
-  //   },
-  //   body: JSON.stringify({
-  //     data: {
-  //       user: Number(userId),
-  //     },
-  //   }),
-  // })
-
-  // if (updateResponse.status === 401 || updateResponse.status === 403) {
-  //   handleAuthError({ status: updateResponse.status })
-  //   throw new Error("Session expired. Please log in again.")
-  // }
-
-  // if (!updateResponse.ok) {
-  //   throw new Error(`Failed to link style selection to user: ${updateResponse.statusText}`)
-  // }
-
-  // return updateResponse.json()
+  return createOrUpdateRecord("style-selections", payload, existingRecord)
 }
 
-export async function submitPreferenceAnswers(data: {
-  fit: string
-  dailyStyle: string
-  shoes: string
-}): Promise<any> {
+export async function submitpreferenceAnswerSelection(selectedStyles: string[]): Promise<any> {
   const token = getAuthToken()
   const userId = getUserId()
 
@@ -248,58 +196,36 @@ export async function submitPreferenceAnswers(data: {
     throw new Error("Authentication required. Please log in first.")
   }
 
-  // STEP 1: Create without user relation
-  const createResponse = await fetch(`${STRAPI_URL}/api/preference-answers`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+  const existingRecord = await checkExistingRecord("preference-answers", userId)
+
+  const payload = {
+    data: {
+      selectedStyles,
+      user: Number(userId),
     },
-    body: JSON.stringify({
-      data: {
-        fit: data.fit,
-        dailyStyle: data.dailyStyle,
-        shoes: data.shoes,
-      },
-    }),
-  })
-
-  if (createResponse.status === 401 || createResponse.status === 403) {
-    handleAuthError({ status: createResponse.status })
-    throw new Error("Session expired. Please log in again.")
   }
 
-  if (!createResponse.ok) {
-    throw new Error(`Failed to create preference answers: ${createResponse.statusText}`)
+  return createOrUpdateRecord("preference-answers", payload, existingRecord)
+}
+
+export async function submitPreferenceAnswers(data: any): Promise<any> {
+  const token = getAuthToken()
+  const userId = getUserId()
+
+  if (!token || !userId) {
+    throw new Error("Authentication required. Please log in first.")
   }
 
-  const createData = await createResponse.json()
-  const documentId = createData.data.id
+  const existingRecord = await checkExistingRecord("preference-answers", userId)
 
-  // STEP 2: Update to link to user
-  const updateResponse = await fetch(`${STRAPI_URL}/api/preference-answers/${documentId}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+  const payload = {
+    data: {
+      style: Object.values(data),
+      user: Number(userId),
     },
-    body: JSON.stringify({
-      data: {
-        user: Number(userId),
-      },
-    }),
-  })
-
-  if (updateResponse.status === 401 || updateResponse.status === 403) {
-    handleAuthError({ status: updateResponse.status })
-    throw new Error("Session expired. Please log in again.")
   }
 
-  if (!updateResponse.ok) {
-    throw new Error(`Failed to link preference answers to user: ${updateResponse.statusText}`)
-  }
-
-  return updateResponse.json()
+  return createOrUpdateRecord("preference-answers", payload, existingRecord)
 }
 
 export async function uploadPhotoToStrapi(file: File): Promise<number> {
@@ -351,8 +277,9 @@ export async function createPhotoUploadRecord(
   if (!token || !userId) {
     throw new Error("Authentication required. Please log in first.")
   }
+//alert(fileId)
+  const existingRecord = await checkExistingRecord("photo-uploads", userId)
 
-  // STEP 2: Create photo-upload record with the file ID
   const payload: any = {
     data: {
       photo: fileId,
@@ -361,34 +288,11 @@ export async function createPhotoUploadRecord(
     },
   }
 
-  // Add adjusted photo if provided
   if (adjustedPhotoFileId) {
     payload.data.adjustedPhoto = adjustedPhotoFileId
   }
 
-  const createResponse = await fetch(`${STRAPI_URL}/api/photo-uploads`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(payload),
-  })
-
-  if (createResponse.status === 401 || createResponse.status === 403) {
-    handleAuthError({ status: createResponse.status })
-    throw new Error("Session expired. Please log in again.")
-  }
-
-  if (!createResponse.ok) {
-    const errorData = await createResponse.json()
-    console.error("[v0] Photo upload creation error:", errorData)
-    throw new Error(`Failed to create photo upload record: ${createResponse.statusText}`)
-  }
-
-  const result = await createResponse.json()
-  console.log("[v0] Photo upload record created:", result)
-  return result
+  return createOrUpdateRecord("photo-uploads", payload, existingRecord)
 }
 
 export async function getPhotoUploadData(): Promise<any> {
@@ -472,6 +376,87 @@ export async function getUserBodyInfo(): Promise<any> {
   return data.data && data.data.length > 0 ? data.data[0] : null
 }
 
+export async function getUserBodyConditions(): Promise<any> {
+  const token = getAuthToken()
+  const userId = getUserId()
+
+  if (!token || !userId) {
+    throw new Error("Authentication required. Please log in first.")
+  }
+
+  const response = await fetch(`${STRAPI_URL}/api/body-conditions?filters[user][id][$eq]=${userId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (response.status === 401 || response.status === 403) {
+    handleAuthError({ status: response.status })
+    throw new Error("Session expired. Please log in again.")
+  }
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch body conditions: ${response.statusText}`)
+  }
+
+  const data = await response.json()
+  return data.data && data.data.length > 0 ? data.data[0] : null
+}
+
+export async function getUserStyleSelection(): Promise<any> {
+  const token = getAuthToken()
+  const userId = getUserId()
+
+  if (!token || !userId) {
+    throw new Error("Authentication required. Please log in first.")
+  }
+
+  const response = await fetch(`${STRAPI_URL}/api/style-selections?filters[user][id][$eq]=${userId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (response.status === 401 || response.status === 403) {
+    handleAuthError({ status: response.status })
+    throw new Error("Session expired. Please log in again.")
+  }
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch style selection: ${response.statusText}`)
+  }
+
+  const data = await response.json()
+  return data.data && data.data.length > 0 ? data.data[0] : null
+}
+
+export async function getUserPreferenceAnswers(): Promise<any> {
+  const token = getAuthToken()
+  const userId = getUserId()
+
+  if (!token || !userId) {
+    throw new Error("Authentication required. Please log in first.")
+  }
+
+  const response = await fetch(`${STRAPI_URL}/api/preference-answers?filters[user][id][$eq]=${userId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (response.status === 401 || response.status === 403) {
+    handleAuthError({ status: response.status })
+    throw new Error("Session expired. Please log in again.")
+  }
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch preference answers: ${response.statusText}`)
+  }
+
+  const data = await response.json()
+  return data.data && data.data.length > 0 ? data.data[0] : null
+}
+
 export async function fetchOnboardingData(): Promise<{
   bodyInfo: any
   bodyConditions: any
@@ -500,7 +485,6 @@ export async function fetchOnboardingData(): Promise<{
     }),
   ])
 
-  // Check for auth errors in any response
   if (
     bodyInfoRes.status === 401 ||
     bodyInfoRes.status === 403 ||

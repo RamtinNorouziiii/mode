@@ -1,12 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import Link from "next/link"
 import Image from "next/image"
-import { submitStyleSelection } from "@/lib/strapi-client"
+import { submitStyleSelection, getUserStyleSelection } from "@/lib/strapi-client"
 
 const styleOptions = [
   { id: 1, name: "Tan Suit", image: "/onboarding-assets/style-2-elegant.png" },
@@ -26,7 +26,28 @@ const styleOptions = [
 export default function StyleSelectionPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [isLoadingData, setIsLoadingData] = useState(true)
   const [selectedStyles, setSelectedStyles] = useState<number[]>([])
+
+  useEffect(() => {
+    const loadExistingStyles = async () => {
+      try {
+        const existingStyles = await getUserStyleSelection()
+        if (existingStyles?.selectedStyles && Array.isArray(existingStyles.selectedStyles)) {
+          const styleIds = existingStyles.selectedStyles
+            .map((styleName: string) => styleOptions.find((s) => s.name === styleName)?.id)
+            .filter((id): id is number => id !== undefined)
+          setSelectedStyles(styleIds)
+        }
+      } catch (error) {
+        console.error("Error loading style selection:", error)
+      } finally {
+        setIsLoadingData(false)
+      }
+    }
+
+    loadExistingStyles()
+  }, [])
 
   const toggleStyle = (id: number) => {
     setSelectedStyles((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]))
@@ -50,6 +71,14 @@ export default function StyleSelectionPage() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  if (isLoadingData) {
+    return (
+      <div className="space-y-8 flex items-center justify-center min-h-96">
+        <p className="text-muted-foreground">Loading your styles...</p>
+      </div>
+    )
   }
 
   return (

@@ -1,17 +1,18 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { SkinToneColorSelector } from "@/components/onboarding/skin-tone-color-selector"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { RGBColor } from "@/lib/strapi-client"
-import { submitBodyInfo } from "@/lib/strapi-client"
+import { submitBodyInfo, getUserBodyInfo } from "@/lib/strapi-client"
 
 export default function BodyInfoPage() {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
+  const [isLoadingData, setIsLoadingData] = useState(true)
   const [formData, setFormData] = useState({
     gender: "",
     height: "",
@@ -23,6 +24,31 @@ export default function BodyInfoPage() {
   })
 
   const genderOptions = ["Female", "Male", "Non-binary"]
+
+  useEffect(() => {
+    const loadExistingData = async () => {
+      try {
+        const existingData = await getUserBodyInfo()
+        if (existingData) {
+          setFormData({
+            gender: existingData.gender || "",
+            height: existingData.height?.toString() || "",
+            weight: existingData.weight?.toString() || "",
+            birthday: existingData.birthday || "",
+            foreheadColor: existingData.foreheadColor || { r: 255, g: 204, b: 170 },
+            cheekColor: existingData.cheekColor || { r: 255, g: 179, b: 145 },
+            chinColor: existingData.chinColor || { r: 240, g: 192, b: 163 },
+          })
+        }
+      } catch (error) {
+        console.error("Error loading body info:", error)
+      } finally {
+        setIsLoadingData(false)
+      }
+    }
+
+    loadExistingData()
+  }, [])
 
   const handleGenderSelect = (gender: string) => {
     setFormData((prev) => ({ ...prev, gender }))
@@ -61,6 +87,14 @@ export default function BodyInfoPage() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  if (isLoadingData) {
+    return (
+      <div className="space-y-8 flex items-center justify-center min-h-96">
+        <p className="text-muted-foreground">Loading your information...</p>
+      </div>
+    )
   }
 
   return (
