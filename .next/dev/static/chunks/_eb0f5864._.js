@@ -318,11 +318,14 @@ if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelper
 "use strict";
 
 // Strapi client utility for API calls with authentication
+//const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "https://strapi-3-nmno.onrender.com"
 __turbopack_context__.s([
     "createPhotoUploadRecord",
     ()=>createPhotoUploadRecord,
     "fetchOnboardingData",
     ()=>fetchOnboardingData,
+    "fetchUserSummary",
+    ()=>fetchUserSummary,
     "getAuthToken",
     ()=>getAuthToken,
     "getPhotoUploadData",
@@ -762,6 +765,36 @@ async function fetchOnboardingData() {
         styleSelection,
         preferenceAnswers
     };
+}
+async function fetchUserSummary() {
+    const token = getAuthToken();
+    if (!token) {
+        if ("TURBOPACK compile-time truthy", 1) {
+            window.location.href = "/auth/login";
+        }
+        throw new Error("Authentication required. Please log in first.");
+    }
+    try {
+        const response = await fetch(`${STRAPI_URL}/api/user-summary`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        if (response.status === 401 || response.status === 403) {
+            handleAuthError({
+                status: response.status
+            });
+            throw new Error("Session expired. Please log in again.");
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to fetch user summary: ${response.statusText}`);
+        }
+        const data = await response.json();
+        return data.data || data;
+    } catch (error) {
+        console.error("[v0] Error fetching user summary:", error);
+        throw error;
+    }
 }
 if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelpers !== null) {
     __turbopack_context__.k.registerExports(__turbopack_context__.m, globalThis.$RefreshHelpers$);

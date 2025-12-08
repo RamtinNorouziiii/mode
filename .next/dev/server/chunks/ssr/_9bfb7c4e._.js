@@ -216,7 +216,7 @@ function RegisterPage() {
         setIsLoading(true);
         setError("");
         try {
-            const response = await fetch(`${("TURBOPACK compile-time value", "https://strapi-1-qxuu.onrender.com")}/api/auth/local/register`, {
+            const response = await fetch(`${("TURBOPACK compile-time value", "http://localhost:1337")}/api/auth/local/register`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

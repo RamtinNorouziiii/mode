@@ -1,0 +1,554 @@
+export const COLOR_RECOMMENDATION_TABLE = {
+  Warm: {
+    veryFair: {
+      bestColours: [
+        { name: "Peach Glow", hexcode: "#FF9A8B" },
+        { name: "Warm Coral", hexcode: "#E07A5F" },
+        { name: "Apricot Blush", hexcode: "#F8BFA3" },
+        { name: " Sandy Brown", hexcode: "#F4A460" },
+        { name: "Light Amber", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Soft Apricot", hexcode: "#F4C2A1" },
+        { name: "Peach Cream", hexcode: "#F9C0A9" },
+        { name: "Golden Peach", hexcode: "#D97758" },
+        { name: "Salmon", hexcode: "#FF6F61" },
+        { name: "Light Terracotta", hexcode: "#E8A798" },
+      ],
+       AvoidColors: [
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Ice Blue", hexcode: "#B0C4DE" },
+        { name: "Thistle", hexcode: "#D8BFD8" },
+        { name: "Gray", hexcode: "#808080" },
+        { name: "Cold Lavender", hexcode: "#F5E1E6" },
+      ],
+      postivie:"Warm peaches & golds give instant healthy glow",
+      negative:"Cool grays & lavenders make you look sickly"
+    },
+    Fair:{
+         bestColours: [
+
+        { name: "Warm Apricot", hexcode: "#F4C2A1" },
+        { name: "Peach Coral", hexcode: "#FF9A8B" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Beige", hexcode: "#E8BFA3" },
+        { name: "Soft Amber", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach Cream", hexcode: "#F9C0A9" },
+        { name: "Coral", hexcode: "#FF6F61" },
+        { name: "Golden Peach", hexcode: "#D97758" },
+        { name: "Terracotta", hexcode: "#F8BFA3" },
+      ],
+       AvoidColors: [
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    Light: {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    }
+    ,
+    medium:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    tan:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    deep:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    veryDeep:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+  },
+  Cool: {
+    veryFair:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    Fair:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    Light:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    medium:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    tan:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    deep:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    veryDeep:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+  },
+  Neutral: {
+    veryFair:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    Fair:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    Light:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    medium:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    tan:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    deep:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+    veryDeep:  {
+         bestColours: [
+        { name: "Golden Peach", hexcode: "#E8BFA3" },
+        { name: "Apricot", hexcode: "#F4C2A1" },
+        { name: "Warm Salmon", hexcode: "#E07A5F" },
+        { name: "Golden Tan", hexcode: "#D97758" },
+        { name: "Amber Glow", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Sandy Brown", hexcode: "#F4A460" },
+        { name: "Peach", hexcode: "#FF9A8B" },
+        { name: "Cream", hexcode: "#F9C0A9" },
+        { name: "Soft Coral", hexcode: "#E8A798" },
+        { name: "WarmSand", hexcode: "#D4A686" },
+      ],
+       AvoidColors: [
+
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lavender", hexcode: "#D8BFD8" },
+        { name: "Slate", hexcode: "#778899" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
+      ],
+      postivie:"Peaches & corals make fair golden skin radiant",
+      negative:"Cool muted tones turn skin dull & tired"
+    },
+  },
+} as const;
