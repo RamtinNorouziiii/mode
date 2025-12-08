@@ -1,3 +1,6 @@
 {
-  "/onboarding/results/page": "app/onboarding/results/page.js"
+  "/onboarding/body-conditions/page": "app/onboarding/body-conditions/page.js",
+  "/onboarding/body-info/page": "app/onboarding/body-info/page.js",
+  "/onboarding/results/page": "app/onboarding/results/page.js",
+  "/page": "app/page.js"
 }

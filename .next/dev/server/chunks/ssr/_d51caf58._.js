@@ -1367,46 +1367,46 @@ const COLOR_RECOMMENDATION_TABLE = {
         veryFair: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Peach Glow",
+                    hexcode: "#FF9A8B"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
-                },
-                {
-                    name: "Warm Salmon",
+                    name: "Warm Coral",
                     hexcode: "#E07A5F"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Apricot Blush",
+                    hexcode: "#F8BFA3"
                 },
                 {
-                    name: "Amber Glow",
+                    name: " Sandy Brown",
+                    hexcode: "#F4A460"
+                },
+                {
+                    name: "Light Amber",
                     hexcode: "#FFB84D"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Soft Apricot",
+                    hexcode: "#F4C2A1"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
-                },
-                {
-                    name: "Cream",
+                    name: "Peach Cream",
                     hexcode: "#F9C0A9"
                 },
                 {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
+                    name: "Golden Peach",
+                    hexcode: "#D97758"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Salmon",
+                    hexcode: "#FF6F61"
+                },
+                {
+                    name: "Light Terracotta",
+                    hexcode: "#E8A798"
                 }
             ],
             AvoidColors: [
@@ -1415,45 +1415,45 @@ const COLOR_RECOMMENDATION_TABLE = {
                     hexcode: "#C8A2C8"
                 },
                 {
-                    name: "Powder Blue",
+                    name: "Ice Blue",
                     hexcode: "#B0C4DE"
                 },
                 {
-                    name: "Lavender",
+                    name: "Thistle",
                     hexcode: "#D8BFD8"
                 },
                 {
-                    name: "Slate",
-                    hexcode: "#778899"
+                    name: "Gray",
+                    hexcode: "#808080"
                 },
                 {
-                    name: "Sky Blue",
-                    hexcode: "#87CEEB"
+                    name: "Cold Lavender",
+                    hexcode: "#F5E1E6"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Warm peaches & golds give instant healthy glow",
+            negative: "Cool grays & lavenders make you look sickly"
         },
         Fair: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Warm Apricot",
+                    hexcode: "#F4C2A1"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
+                    name: "Peach Coral",
+                    hexcode: "#FF9A8B"
                 },
                 {
                     name: "Warm Salmon",
                     hexcode: "#E07A5F"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Golden Beige",
+                    hexcode: "#E8BFA3"
                 },
                 {
-                    name: "Amber Glow",
+                    name: "Soft Amber",
                     hexcode: "#FFB84D"
                 }
             ],
@@ -1463,20 +1463,20 @@ const COLOR_RECOMMENDATION_TABLE = {
                     hexcode: "#F4A460"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
-                },
-                {
-                    name: "Cream",
+                    name: "Peach Cream",
                     hexcode: "#F9C0A9"
                 },
                 {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
+                    name: "Coral",
+                    hexcode: "#FF6F61"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Golden Peach",
+                    hexcode: "#D97758"
+                },
+                {
+                    name: "Terracotta",
+                    hexcode: "#F8BFA3"
                 }
             ],
             AvoidColors: [
@@ -1551,78 +1551,148 @@ const COLOR_RECOMMENDATION_TABLE = {
             ],
             AvoidColors: [
                 {
-                    name: "Lilac",
-                    hexcode: "#C8A2C8"
-                },
-                {
                     name: "Powder Blue",
                     hexcode: "#B0C4DE"
+                },
+                {
+                    name: "Lilac",
+                    hexcode: "#C8A2C8"
                 },
                 {
                     name: "Lavender",
                     hexcode: "#D8BFD8"
                 },
                 {
-                    name: "Slate",
-                    hexcode: "#778899"
-                },
-                {
                     name: "Sky Blue",
                     hexcode: "#87CEEB"
+                },
+                {
+                    name: "Gray",
+                    hexcode: "#A9A9A9"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Warm bronze tones make light golden skin glow",
+            negative: "Cool muted colors make complexion look ashy"
+        },
+        "light-medium": {
+            bestColours: [
+                {
+                    name: "Golden Sand",
+                    hexcode: "#D4A686"
+                },
+                {
+                    name: "Coral Glow",
+                    hexcode: "#E07A5F"
+                },
+                {
+                    name: "Warm Tan",
+                    hexcode: "#C4967F"
+                },
+                {
+                    name: "Rich Peach",
+                    hexcode: "#D97758"
+                },
+                {
+                    name: "Golden Brown",
+                    hexcode: "#FFB8B87C4F4D"
+                }
+            ],
+            VeryGoodColors: [
+                {
+                    name: "Terracotta",
+                    hexcode: "#E8A798"
+                },
+                {
+                    name: "Peru",
+                    hexcode: "#CD853F"
+                },
+                {
+                    name: "Amber",
+                    hexcode: "#FFB84D"
+                },
+                {
+                    name: "Peach Tan",
+                    hexcode: "#F9C0A9"
+                },
+                {
+                    name: "Brick",
+                    hexcode: "#D8966F"
+                }
+            ],
+            AvoidColors: [
+                {
+                    name: "NULL",
+                    hexcode: "#87CEEB"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#B0C4DE"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#C8A2C8"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#D8BFD8"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#778899"
+                }
+            ],
+            postivie: "Caramel & terracotta make light-medium golden skin glow",
+            negative: "Cool grays make skin look exhausted"
         },
         medium: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Golden Brown",
+                    hexcode: "#B87C4F"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
-                },
-                {
-                    name: "Warm Salmon",
-                    hexcode: "#E07A5F"
-                },
-                {
-                    name: "Golden Tan",
+                    name: "Rich Peach",
                     hexcode: "#D97758"
                 },
                 {
-                    name: "Amber Glow",
-                    hexcode: "#FFB84D"
+                    name: "Café au Lait",
+                    hexcode: "#A67B5B"
+                },
+                {
+                    name: "Peru",
+                    hexcode: "#CD853F"
+                },
+                {
+                    name: "Copper",
+                    hexcode: "#B87333"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Tan",
+                    hexcode: "#A67B5B"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
+                    name: "Olive Brown",
+                    hexcode: "#8B6F47"
                 },
                 {
-                    name: "Cream",
-                    hexcode: "#F9C0A9"
+                    name: "Chocolate",
+                    hexcode: "#D2691E"
                 },
                 {
-                    name: "Soft Coral",
+                    name: "Coral",
                     hexcode: "#E8A798"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Sandy",
+                    hexcode: "#F4A460"
                 }
             ],
             AvoidColors: [
                 {
-                    name: "Lilac",
-                    hexcode: "#C8A2C8"
+                    name: "Sky Blue",
+                    hexcode: "#87CEEB"
                 },
                 {
                     name: "Powder Blue",
@@ -1637,56 +1707,126 @@ const COLOR_RECOMMENDATION_TABLE = {
                     hexcode: "#778899"
                 },
                 {
-                    name: "Sky Blue",
-                    hexcode: "#87CEEB"
+                    name: "Lilac",
+                    hexcode: "#C8A2C8"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Copper & chocolate make medium golden skin pop",
+            negative: "Cool muted tones make skin look ashy"
+        },
+        "medium-tan": {
+            bestColours: [
+                {
+                    name: "Café Noir",
+                    hexcode: "#A67B5B"
+                },
+                {
+                    name: "Olive Brown",
+                    hexcode: "#8B6F47"
+                },
+                {
+                    name: "Khaki",
+                    hexcode: "#9F8170"
+                },
+                {
+                    name: "Olive",
+                    hexcode: "#808000"
+                },
+                {
+                    name: "Olive Drab",
+                    hexcode: "#6B8E23"
+                }
+            ],
+            VeryGoodColors: [
+                {
+                    name: "Taupe",
+                    hexcode: "#8B7355"
+                },
+                {
+                    name: "Olive Tan",
+                    hexcode: "#A68B6F"
+                },
+                {
+                    name: "Sea Green",
+                    hexcode: "#8FBC8F"
+                },
+                {
+                    name: "Golden Olive",
+                    hexcode: "#B89F83"
+                },
+                {
+                    name: "Khaki",
+                    hexcode: "#9F8170"
+                }
+            ],
+            AvoidColors: [
+                {
+                    name: "NULL",
+                    hexcode: "#FFC1CC"
+                },
+                {
+                    name: "Powder Blue",
+                    hexcode: "#B0C4DE"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#F5E1E6"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#E8B8C8"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#B0E0E6"
+                }
+            ],
+            postivie: "Earthy olives & khakis were made for warm olive skin",
+            negative: "Pink & cool pastels turn olive skin gray/green"
         },
         tan: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Rich Tan",
+                    hexcode: "#A67B5B"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
+                    name: "Golden Brown",
+                    hexcode: "#8B6F47"
                 },
                 {
-                    name: "Warm Salmon",
-                    hexcode: "#E07A5F"
+                    name: "Sienna",
+                    hexcode: "#A0522D"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Peru",
+                    hexcode: "#CD853F"
                 },
                 {
-                    name: "Amber Glow",
-                    hexcode: "#FFB84D"
+                    name: "Copper",
+                    hexcode: "#B87333"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Chocolate",
+                    hexcode: "#D2691E"
+                },
+                {
+                    name: "Sienna",
+                    hexcode: "#A0522D"
+                },
+                {
+                    name: "Saddle Brown",
+                    hexcode: "#8B4513"
+                },
+                {
+                    name: "SGolden Brown",
+                    hexcode: "#B87C4F"
                 },
                 {
                     name: "Peach",
-                    hexcode: "#FF9A8B"
-                },
-                {
-                    name: "Cream",
-                    hexcode: "#F9C0A9"
-                },
-                {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
-                },
-                {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    hexcode: "#D97758"
                 }
             ],
             AvoidColors: [
@@ -1711,194 +1851,264 @@ const COLOR_RECOMMENDATION_TABLE = {
                     hexcode: "#87CEEB"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Rich coppers & chocolates make golden tan skin glow",
+            negative: "Cool muted tones look muddy"
         },
         deep: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Rich Brown",
+                    hexcode: "#8B5A2B"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
+                    name: "Sienna",
+                    hexcode: "#A0522D"
                 },
                 {
-                    name: "Warm Salmon",
-                    hexcode: "#E07A5F"
+                    name: "Saddle Brown",
+                    hexcode: "#8B4513"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Deep Copper",
+                    hexcode: "#B87333"
                 },
                 {
-                    name: "Amber Glow",
-                    hexcode: "#FFB84D"
+                    name: "Dark Red",
+                    hexcode: "#800000"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Peru",
+                    hexcode: "#CD853F"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
+                    name: "Tan",
+                    hexcode: "#A67B5B"
                 },
                 {
-                    name: "Cream",
-                    hexcode: "#F9C0A9"
+                    name: "Olive Brown",
+                    hexcode: "#8B6F47"
                 },
                 {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
+                    name: "Chocolate",
+                    hexcode: "#D2691E"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Saddle",
+                    hexcode: "#8B4513"
                 }
             ],
             AvoidColors: [
                 {
-                    name: "Lilac",
-                    hexcode: "#C8A2C8"
+                    name: "Pastels",
+                    hexcode: "#F5E1E6"
+                },
+                {
+                    name: "Light Pink",
+                    hexcode: "#E8B8C8"
+                },
+                {
+                    name: "Light Beige",
+                    hexcode: "#F0D6DB"
                 },
                 {
                     name: "Powder Blue",
-                    hexcode: "#B0C4DE"
+                    hexcode: "#B0E0E6"
                 },
                 {
-                    name: "Lavender",
-                    hexcode: "#D8BFD8"
-                },
-                {
-                    name: "Slate",
-                    hexcode: "#778899"
-                },
-                {
-                    name: "Sky Blue",
-                    hexcode: "#87CEEB"
+                    name: "Light Blue",
+                    hexcode: "#ADD8E6"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Jewel tones & rich golds make deep golden skin royal",
+            negative: "Pastels make skin look ashy"
         },
         veryDeep: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Espresso",
+                    hexcode: "#543C2B"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
+                    name: "Deep Bronze",
+                    hexcode: "#604020"
                 },
                 {
-                    name: "Warm Salmon",
-                    hexcode: "#E07A5F"
+                    name: "ich Ebony",
+                    hexcode: "#3F3020"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Deep Maroon",
+                    hexcode: "#800000"
                 },
                 {
-                    name: "Amber Glow",
-                    hexcode: "#FFB84D"
+                    name: "Saddle Brown",
+                    hexcode: "#8B4513"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Pure Gold",
+                    hexcode: "#FFD700"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
+                    name: "Deep Emerald",
+                    hexcode: "#006400"
                 },
                 {
-                    name: "Cream",
-                    hexcode: "#F9C0A9"
+                    name: "Ruby",
+                    hexcode: "#9B111E"
                 },
                 {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
+                    name: "Sapphire",
+                    hexcode: "#0F52BA"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Pure White",
+                    hexcode: "#FFFFFF"
                 }
             ],
             AvoidColors: [
                 {
-                    name: "Lilac",
-                    hexcode: "#C8A2C8"
+                    name: "Pastels",
+                    hexcode: "#FFB6C1"
                 },
                 {
-                    name: "Powder Blue",
-                    hexcode: "#B0C4DE"
+                    name: "Baby Blue",
+                    hexcode: "#ADD8E6"
                 },
                 {
                     name: "Lavender",
                     hexcode: "#D8BFD8"
                 },
                 {
-                    name: "Slate",
-                    hexcode: "#778899"
+                    name: "Mint",
+                    hexcode: "#98FB98"
                 },
                 {
-                    name: "Sky Blue",
-                    hexcode: "#87CEEB"
+                    name: "Baby Pink",
+                    hexcode: "#FFC1CC"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Warm jewel tones & metallics make very deep golden skin regal",
+            negative: "Pastels make skin look gray/ashy"
+        },
+        extremlyDeep: {
+            bestColours: [
+                {
+                    name: "Deep Espresso",
+                    hexcode: "#3F2010"
+                },
+                {
+                    name: "Deep Mahogany",
+                    hexcode: "#502018"
+                },
+                {
+                    name: "Rich Bronze",
+                    hexcode: "#602018"
+                },
+                {
+                    name: "Deep Maroon",
+                    hexcode: "#800000"
+                },
+                {
+                    name: "Dark Saddle",
+                    hexcode: "#8B4513"
+                }
+            ],
+            VeryGoodColors: [
+                {
+                    name: "Pure Gold",
+                    hexcode: "#FFD700"
+                },
+                {
+                    name: "Deep Emerald",
+                    hexcode: "#006400"
+                },
+                {
+                    name: "Ruby",
+                    hexcode: "#9B111E"
+                },
+                {
+                    name: "Sapphire",
+                    hexcode: "#0F52BA"
+                },
+                {
+                    name: "Pure White",
+                    hexcode: "#FFFFFF"
+                }
+            ],
+            AvoidColors: [
+                {
+                    name: "Pastels",
+                    hexcode: "#FFB6C1"
+                },
+                {
+                    name: "Baby Blue",
+                    hexcode: "#ADD8E6"
+                },
+                {
+                    name: "Mint",
+                    hexcode: "#98FB98"
+                },
+                {
+                    name: "Lavender",
+                    hexcode: "#E6E6FA"
+                },
+                {
+                    name: "Rose",
+                    hexcode: "#FFE4E1"
+                }
+            ],
+            postivie: "Warm jewel tones & gold make extremely deep skin royal",
+            negative: "Any pastel or light color looks chalky"
         }
     },
     Neutral: {
         veryFair: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Peach Glow",
+                    hexcode: "#FF9A8B"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
-                },
-                {
-                    name: "Warm Salmon",
+                    name: "Warm Coral",
                     hexcode: "#E07A5F"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Apricot Blush",
+                    hexcode: "#F8BFA3"
                 },
                 {
-                    name: "Amber Glow",
+                    name: " Sandy Brown",
+                    hexcode: "#F4A460"
+                },
+                {
+                    name: "Light Amber",
                     hexcode: "#FFB84D"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Soft Apricot",
+                    hexcode: "#F4C2A1"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
-                },
-                {
-                    name: "Cream",
+                    name: "Peach Cream",
                     hexcode: "#F9C0A9"
                 },
                 {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
+                    name: "Golden Peach",
+                    hexcode: "#D97758"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Salmon",
+                    hexcode: "#FF6F61"
+                },
+                {
+                    name: "Light Terracotta",
+                    hexcode: "#E8A798"
                 }
             ],
             AvoidColors: [
@@ -1907,45 +2117,45 @@ const COLOR_RECOMMENDATION_TABLE = {
                     hexcode: "#C8A2C8"
                 },
                 {
-                    name: "Powder Blue",
+                    name: "Ice Blue",
                     hexcode: "#B0C4DE"
                 },
                 {
-                    name: "Lavender",
+                    name: "Thistle",
                     hexcode: "#D8BFD8"
                 },
                 {
-                    name: "Slate",
-                    hexcode: "#778899"
+                    name: "Gray",
+                    hexcode: "#808080"
                 },
                 {
-                    name: "Sky Blue",
-                    hexcode: "#87CEEB"
+                    name: "Cold Lavender",
+                    hexcode: "#F5E1E6"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Warm peaches & golds give instant healthy glow",
+            negative: "Cool grays & lavenders make you look sickly"
         },
         Fair: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Warm Apricot",
+                    hexcode: "#F4C2A1"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
+                    name: "Peach Coral",
+                    hexcode: "#FF9A8B"
                 },
                 {
                     name: "Warm Salmon",
                     hexcode: "#E07A5F"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Golden Beige",
+                    hexcode: "#E8BFA3"
                 },
                 {
-                    name: "Amber Glow",
+                    name: "Soft Amber",
                     hexcode: "#FFB84D"
                 }
             ],
@@ -1955,20 +2165,20 @@ const COLOR_RECOMMENDATION_TABLE = {
                     hexcode: "#F4A460"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
-                },
-                {
-                    name: "Cream",
+                    name: "Peach Cream",
                     hexcode: "#F9C0A9"
                 },
                 {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
+                    name: "Coral",
+                    hexcode: "#FF6F61"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Golden Peach",
+                    hexcode: "#D97758"
+                },
+                {
+                    name: "Terracotta",
+                    hexcode: "#F8BFA3"
                 }
             ],
             AvoidColors: [
@@ -2043,78 +2253,148 @@ const COLOR_RECOMMENDATION_TABLE = {
             ],
             AvoidColors: [
                 {
-                    name: "Lilac",
-                    hexcode: "#C8A2C8"
-                },
-                {
                     name: "Powder Blue",
                     hexcode: "#B0C4DE"
+                },
+                {
+                    name: "Lilac",
+                    hexcode: "#C8A2C8"
                 },
                 {
                     name: "Lavender",
                     hexcode: "#D8BFD8"
                 },
                 {
-                    name: "Slate",
-                    hexcode: "#778899"
-                },
-                {
                     name: "Sky Blue",
                     hexcode: "#87CEEB"
+                },
+                {
+                    name: "Gray",
+                    hexcode: "#A9A9A9"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Warm bronze tones make light golden skin glow",
+            negative: "Cool muted colors make complexion look ashy"
+        },
+        "light-medium": {
+            bestColours: [
+                {
+                    name: "Golden Sand",
+                    hexcode: "#D4A686"
+                },
+                {
+                    name: "Coral Glow",
+                    hexcode: "#E07A5F"
+                },
+                {
+                    name: "Warm Tan",
+                    hexcode: "#C4967F"
+                },
+                {
+                    name: "Rich Peach",
+                    hexcode: "#D97758"
+                },
+                {
+                    name: "Golden Brown",
+                    hexcode: "#FFB8B87C4F4D"
+                }
+            ],
+            VeryGoodColors: [
+                {
+                    name: "Terracotta",
+                    hexcode: "#E8A798"
+                },
+                {
+                    name: "Peru",
+                    hexcode: "#CD853F"
+                },
+                {
+                    name: "Amber",
+                    hexcode: "#FFB84D"
+                },
+                {
+                    name: "Peach Tan",
+                    hexcode: "#F9C0A9"
+                },
+                {
+                    name: "Brick",
+                    hexcode: "#D8966F"
+                }
+            ],
+            AvoidColors: [
+                {
+                    name: "NULL",
+                    hexcode: "#87CEEB"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#B0C4DE"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#C8A2C8"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#D8BFD8"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#778899"
+                }
+            ],
+            postivie: "Caramel & terracotta make light-medium golden skin glow",
+            negative: "Cool grays make skin look exhausted"
         },
         medium: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Golden Brown",
+                    hexcode: "#B87C4F"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
-                },
-                {
-                    name: "Warm Salmon",
-                    hexcode: "#E07A5F"
-                },
-                {
-                    name: "Golden Tan",
+                    name: "Rich Peach",
                     hexcode: "#D97758"
                 },
                 {
-                    name: "Amber Glow",
-                    hexcode: "#FFB84D"
+                    name: "Café au Lait",
+                    hexcode: "#A67B5B"
+                },
+                {
+                    name: "Peru",
+                    hexcode: "#CD853F"
+                },
+                {
+                    name: "Copper",
+                    hexcode: "#B87333"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Tan",
+                    hexcode: "#A67B5B"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
+                    name: "Olive Brown",
+                    hexcode: "#8B6F47"
                 },
                 {
-                    name: "Cream",
-                    hexcode: "#F9C0A9"
+                    name: "Chocolate",
+                    hexcode: "#D2691E"
                 },
                 {
-                    name: "Soft Coral",
+                    name: "Coral",
                     hexcode: "#E8A798"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Sandy",
+                    hexcode: "#F4A460"
                 }
             ],
             AvoidColors: [
                 {
-                    name: "Lilac",
-                    hexcode: "#C8A2C8"
+                    name: "Sky Blue",
+                    hexcode: "#87CEEB"
                 },
                 {
                     name: "Powder Blue",
@@ -2129,56 +2409,126 @@ const COLOR_RECOMMENDATION_TABLE = {
                     hexcode: "#778899"
                 },
                 {
-                    name: "Sky Blue",
-                    hexcode: "#87CEEB"
+                    name: "Lilac",
+                    hexcode: "#C8A2C8"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Copper & chocolate make medium golden skin pop",
+            negative: "Cool muted tones make skin look ashy"
+        },
+        "medium-tan": {
+            bestColours: [
+                {
+                    name: "Café Noir",
+                    hexcode: "#A67B5B"
+                },
+                {
+                    name: "Olive Brown",
+                    hexcode: "#8B6F47"
+                },
+                {
+                    name: "Khaki",
+                    hexcode: "#9F8170"
+                },
+                {
+                    name: "Olive",
+                    hexcode: "#808000"
+                },
+                {
+                    name: "Olive Drab",
+                    hexcode: "#6B8E23"
+                }
+            ],
+            VeryGoodColors: [
+                {
+                    name: "Taupe",
+                    hexcode: "#8B7355"
+                },
+                {
+                    name: "Olive Tan",
+                    hexcode: "#A68B6F"
+                },
+                {
+                    name: "Sea Green",
+                    hexcode: "#8FBC8F"
+                },
+                {
+                    name: "Golden Olive",
+                    hexcode: "#B89F83"
+                },
+                {
+                    name: "Khaki",
+                    hexcode: "#9F8170"
+                }
+            ],
+            AvoidColors: [
+                {
+                    name: "NULL",
+                    hexcode: "#FFC1CC"
+                },
+                {
+                    name: "Powder Blue",
+                    hexcode: "#B0C4DE"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#F5E1E6"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#E8B8C8"
+                },
+                {
+                    name: "NULL",
+                    hexcode: "#B0E0E6"
+                }
+            ],
+            postivie: "Earthy olives & khakis were made for warm olive skin",
+            negative: "Pink & cool pastels turn olive skin gray/green"
         },
         tan: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Rich Tan",
+                    hexcode: "#A67B5B"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
+                    name: "Golden Brown",
+                    hexcode: "#8B6F47"
                 },
                 {
-                    name: "Warm Salmon",
-                    hexcode: "#E07A5F"
+                    name: "Sienna",
+                    hexcode: "#A0522D"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Peru",
+                    hexcode: "#CD853F"
                 },
                 {
-                    name: "Amber Glow",
-                    hexcode: "#FFB84D"
+                    name: "Copper",
+                    hexcode: "#B87333"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Chocolate",
+                    hexcode: "#D2691E"
+                },
+                {
+                    name: "Sienna",
+                    hexcode: "#A0522D"
+                },
+                {
+                    name: "Saddle Brown",
+                    hexcode: "#8B4513"
+                },
+                {
+                    name: "SGolden Brown",
+                    hexcode: "#B87C4F"
                 },
                 {
                     name: "Peach",
-                    hexcode: "#FF9A8B"
-                },
-                {
-                    name: "Cream",
-                    hexcode: "#F9C0A9"
-                },
-                {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
-                },
-                {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    hexcode: "#D97758"
                 }
             ],
             AvoidColors: [
@@ -2203,148 +2553,218 @@ const COLOR_RECOMMENDATION_TABLE = {
                     hexcode: "#87CEEB"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Rich coppers & chocolates make golden tan skin glow",
+            negative: "Cool muted tones look muddy"
         },
         deep: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Rich Brown",
+                    hexcode: "#8B5A2B"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
+                    name: "Sienna",
+                    hexcode: "#A0522D"
                 },
                 {
-                    name: "Warm Salmon",
-                    hexcode: "#E07A5F"
+                    name: "Saddle Brown",
+                    hexcode: "#8B4513"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Deep Copper",
+                    hexcode: "#B87333"
                 },
                 {
-                    name: "Amber Glow",
-                    hexcode: "#FFB84D"
+                    name: "Dark Red",
+                    hexcode: "#800000"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Peru",
+                    hexcode: "#CD853F"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
+                    name: "Tan",
+                    hexcode: "#A67B5B"
                 },
                 {
-                    name: "Cream",
-                    hexcode: "#F9C0A9"
+                    name: "Olive Brown",
+                    hexcode: "#8B6F47"
                 },
                 {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
+                    name: "Chocolate",
+                    hexcode: "#D2691E"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Saddle",
+                    hexcode: "#8B4513"
                 }
             ],
             AvoidColors: [
                 {
-                    name: "Lilac",
-                    hexcode: "#C8A2C8"
+                    name: "Pastels",
+                    hexcode: "#F5E1E6"
+                },
+                {
+                    name: "Light Pink",
+                    hexcode: "#E8B8C8"
+                },
+                {
+                    name: "Light Beige",
+                    hexcode: "#F0D6DB"
                 },
                 {
                     name: "Powder Blue",
-                    hexcode: "#B0C4DE"
+                    hexcode: "#B0E0E6"
                 },
                 {
-                    name: "Lavender",
-                    hexcode: "#D8BFD8"
-                },
-                {
-                    name: "Slate",
-                    hexcode: "#778899"
-                },
-                {
-                    name: "Sky Blue",
-                    hexcode: "#87CEEB"
+                    name: "Light Blue",
+                    hexcode: "#ADD8E6"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Jewel tones & rich golds make deep golden skin royal",
+            negative: "Pastels make skin look ashy"
         },
         veryDeep: {
             bestColours: [
                 {
-                    name: "Golden Peach",
-                    hexcode: "#E8BFA3"
+                    name: "Espresso",
+                    hexcode: "#543C2B"
                 },
                 {
-                    name: "Apricot",
-                    hexcode: "#F4C2A1"
+                    name: "Deep Bronze",
+                    hexcode: "#604020"
                 },
                 {
-                    name: "Warm Salmon",
-                    hexcode: "#E07A5F"
+                    name: "ich Ebony",
+                    hexcode: "#3F3020"
                 },
                 {
-                    name: "Golden Tan",
-                    hexcode: "#D97758"
+                    name: "Deep Maroon",
+                    hexcode: "#800000"
                 },
                 {
-                    name: "Amber Glow",
-                    hexcode: "#FFB84D"
+                    name: "Saddle Brown",
+                    hexcode: "#8B4513"
                 }
             ],
             VeryGoodColors: [
                 {
-                    name: "Sandy Brown",
-                    hexcode: "#F4A460"
+                    name: "Pure Gold",
+                    hexcode: "#FFD700"
                 },
                 {
-                    name: "Peach",
-                    hexcode: "#FF9A8B"
+                    name: "Deep Emerald",
+                    hexcode: "#006400"
                 },
                 {
-                    name: "Cream",
-                    hexcode: "#F9C0A9"
+                    name: "Ruby",
+                    hexcode: "#9B111E"
                 },
                 {
-                    name: "Soft Coral",
-                    hexcode: "#E8A798"
+                    name: "Sapphire",
+                    hexcode: "#0F52BA"
                 },
                 {
-                    name: "WarmSand",
-                    hexcode: "#D4A686"
+                    name: "Pure White",
+                    hexcode: "#FFFFFF"
                 }
             ],
             AvoidColors: [
                 {
-                    name: "Lilac",
-                    hexcode: "#C8A2C8"
+                    name: "Pastels",
+                    hexcode: "#FFB6C1"
                 },
                 {
-                    name: "Powder Blue",
-                    hexcode: "#B0C4DE"
+                    name: "Baby Blue",
+                    hexcode: "#ADD8E6"
                 },
                 {
                     name: "Lavender",
                     hexcode: "#D8BFD8"
                 },
                 {
-                    name: "Slate",
-                    hexcode: "#778899"
+                    name: "Mint",
+                    hexcode: "#98FB98"
                 },
                 {
-                    name: "Sky Blue",
-                    hexcode: "#87CEEB"
+                    name: "Baby Pink",
+                    hexcode: "#FFC1CC"
                 }
             ],
-            postivie: "Peaches & corals make fair golden skin radiant",
-            negative: "Cool muted tones turn skin dull & tired"
+            postivie: "Warm jewel tones & metallics make very deep golden skin regal",
+            negative: "Pastels make skin look gray/ashy"
+        },
+        extremlyDeep: {
+            bestColours: [
+                {
+                    name: "Deep Espresso",
+                    hexcode: "#3F2010"
+                },
+                {
+                    name: "Deep Mahogany",
+                    hexcode: "#502018"
+                },
+                {
+                    name: "Rich Bronze",
+                    hexcode: "#602018"
+                },
+                {
+                    name: "Deep Maroon",
+                    hexcode: "#800000"
+                },
+                {
+                    name: "Dark Saddle",
+                    hexcode: "#8B4513"
+                }
+            ],
+            VeryGoodColors: [
+                {
+                    name: "Pure Gold",
+                    hexcode: "#FFD700"
+                },
+                {
+                    name: "Deep Emerald",
+                    hexcode: "#006400"
+                },
+                {
+                    name: "Ruby",
+                    hexcode: "#9B111E"
+                },
+                {
+                    name: "Sapphire",
+                    hexcode: "#0F52BA"
+                },
+                {
+                    name: "Pure White",
+                    hexcode: "#FFFFFF"
+                }
+            ],
+            AvoidColors: [
+                {
+                    name: "Pastels",
+                    hexcode: "#FFB6C1"
+                },
+                {
+                    name: "Baby Blue",
+                    hexcode: "#ADD8E6"
+                },
+                {
+                    name: "Mint",
+                    hexcode: "#98FB98"
+                },
+                {
+                    name: "Lavender",
+                    hexcode: "#E6E6FA"
+                },
+                {
+                    name: "Rose",
+                    hexcode: "#FFE4E1"
+                }
+            ],
+            postivie: "Warm jewel tones & gold make extremely deep skin royal",
+            negative: "Any pastel or light color looks chalky"
         }
     }
 };
@@ -2479,9 +2899,9 @@ function analyzeUserResults(data) {
     const lightness = bodyInfo.lightness;
     const colorData = COLOR_RECOMMENDATION_TABLE[skinTone]?.[lightness];
     const bestColors = colorData?.bestColours || [];
-    const veryGoodColors = colorData?.veryGoodColors || [];
-    const avoidColors = colorData?.avoidColors || [];
-    const colorPositive = colorData?.positive || "";
+    const veryGoodColors = colorData?.VeryGoodColors || [];
+    const avoidColors = colorData?.AvoidColors || [];
+    const colorPositive = colorData?.postivie || "";
     const colorNegative = colorData?.negative || "";
     // Analyze body shape
     const bodyShape = analyzeBodyShape(photo?.outlineData);
@@ -3026,35 +3446,38 @@ function ResultsPage() {
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                             className: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3",
-                            children: analysis.bestColors.map((color)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "space-y-2",
-                                    children: [
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "w-full aspect-square rounded-lg border-2 border-green-500 shadow-sm",
-                                            style: {
-                                                backgroundColor: color.hexcode
-                                            },
-                                            title: color.name
-                                        }, void 0, false, {
-                                            fileName: "[project]/app/onboarding/results/page.tsx",
-                                            lineNumber: 146,
-                                            columnNumber: 17
-                                        }, this),
-                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                            className: "text-xs font-medium text-foreground text-center leading-tight",
-                                            children: color.name
-                                        }, void 0, false, {
-                                            fileName: "[project]/app/onboarding/results/page.tsx",
-                                            lineNumber: 151,
-                                            columnNumber: 17
-                                        }, this)
-                                    ]
-                                }, color.hexcode, true, {
-                                    fileName: "[project]/app/onboarding/results/page.tsx",
-                                    lineNumber: 145,
-                                    columnNumber: 15
-                                }, this))
-                        }, void 0, false, {
+                            children: [
+                                console.log("SSSSS", analysis),
+                                analysis.bestColors.map((color)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "space-y-2",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                className: "w-full aspect-square rounded-lg border-2 border-green-500 shadow-sm",
+                                                style: {
+                                                    backgroundColor: color.hexcode
+                                                },
+                                                title: color.name
+                                            }, void 0, false, {
+                                                fileName: "[project]/app/onboarding/results/page.tsx",
+                                                lineNumber: 147,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                                className: "text-xs font-medium text-foreground text-center leading-tight",
+                                                children: color.name
+                                            }, void 0, false, {
+                                                fileName: "[project]/app/onboarding/results/page.tsx",
+                                                lineNumber: 152,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, color.hexcode, true, {
+                                        fileName: "[project]/app/onboarding/results/page.tsx",
+                                        lineNumber: 146,
+                                        columnNumber: 15
+                                    }, this))
+                            ]
+                        }, void 0, true, {
                             fileName: "[project]/app/onboarding/results/page.tsx",
                             lineNumber: 143,
                             columnNumber: 11
@@ -3080,7 +3503,7 @@ function ResultsPage() {
                             children: "Very Good Colors"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/results/page.tsx",
-                            lineNumber: 161,
+                            lineNumber: 162,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3096,7 +3519,7 @@ function ResultsPage() {
                                             title: color.name
                                         }, void 0, false, {
                                             fileName: "[project]/app/onboarding/results/page.tsx",
-                                            lineNumber: 165,
+                                            lineNumber: 166,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3104,29 +3527,29 @@ function ResultsPage() {
                                             children: color.name
                                         }, void 0, false, {
                                             fileName: "[project]/app/onboarding/results/page.tsx",
-                                            lineNumber: 170,
+                                            lineNumber: 171,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, color.hexcode, true, {
                                     fileName: "[project]/app/onboarding/results/page.tsx",
-                                    lineNumber: 164,
+                                    lineNumber: 165,
                                     columnNumber: 15
                                 }, this))
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/results/page.tsx",
-                            lineNumber: 162,
+                            lineNumber: 163,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/app/onboarding/results/page.tsx",
-                    lineNumber: 160,
+                    lineNumber: 161,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/onboarding/results/page.tsx",
-                lineNumber: 159,
+                lineNumber: 160,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$card$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Card"], {
@@ -3141,7 +3564,7 @@ function ResultsPage() {
                                     children: "Colors to Avoid"
                                 }, void 0, false, {
                                     fileName: "[project]/app/onboarding/results/page.tsx",
-                                    lineNumber: 181,
+                                    lineNumber: 182,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3152,13 +3575,13 @@ function ResultsPage() {
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/app/onboarding/results/page.tsx",
-                                    lineNumber: 182,
+                                    lineNumber: 183,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/app/onboarding/results/page.tsx",
-                            lineNumber: 180,
+                            lineNumber: 181,
                             columnNumber: 11
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3178,17 +3601,17 @@ function ResultsPage() {
                                                     className: "w-0.5 h-8 bg-destructive/60 absolute transform rotate-45"
                                                 }, void 0, false, {
                                                     fileName: "[project]/app/onboarding/results/page.tsx",
-                                                    lineNumber: 193,
+                                                    lineNumber: 194,
                                                     columnNumber: 21
                                                 }, this)
                                             }, void 0, false, {
                                                 fileName: "[project]/app/onboarding/results/page.tsx",
-                                                lineNumber: 192,
+                                                lineNumber: 193,
                                                 columnNumber: 19
                                             }, this)
                                         }, void 0, false, {
                                             fileName: "[project]/app/onboarding/results/page.tsx",
-                                            lineNumber: 187,
+                                            lineNumber: 188,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3196,29 +3619,29 @@ function ResultsPage() {
                                             children: color.name
                                         }, void 0, false, {
                                             fileName: "[project]/app/onboarding/results/page.tsx",
-                                            lineNumber: 196,
+                                            lineNumber: 197,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, color.hexcode, true, {
                                     fileName: "[project]/app/onboarding/results/page.tsx",
-                                    lineNumber: 186,
+                                    lineNumber: 187,
                                     columnNumber: 15
                                 }, this))
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/results/page.tsx",
-                            lineNumber: 184,
+                            lineNumber: 185,
                             columnNumber: 11
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/app/onboarding/results/page.tsx",
-                    lineNumber: 179,
+                    lineNumber: 180,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/onboarding/results/page.tsx",
-                lineNumber: 178,
+                lineNumber: 179,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$card$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Card"], {
@@ -3229,7 +3652,7 @@ function ResultsPage() {
                         children: "Body Shape Analysis"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 205,
+                        lineNumber: 206,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3241,13 +3664,13 @@ function ResultsPage() {
                                 children: analysis.bodyShape
                             }, void 0, false, {
                                 fileName: "[project]/app/onboarding/results/page.tsx",
-                                lineNumber: 207,
+                                lineNumber: 208,
                                 columnNumber: 23
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 206,
+                        lineNumber: 207,
                         columnNumber: 9
                     }, this),
                     analysis.photoUrl && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3260,18 +3683,18 @@ function ResultsPage() {
                             className: "w-full h-auto"
                         }, void 0, false, {
                             fileName: "[project]/app/onboarding/results/page.tsx",
-                            lineNumber: 211,
+                            lineNumber: 212,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 210,
+                        lineNumber: 211,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/results/page.tsx",
-                lineNumber: 204,
+                lineNumber: 205,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$card$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Card"], {
@@ -3282,7 +3705,7 @@ function ResultsPage() {
                         children: "Your Best Styles"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 224,
+                        lineNumber: 225,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3292,18 +3715,18 @@ function ResultsPage() {
                                 children: style
                             }, style, false, {
                                 fileName: "[project]/app/onboarding/results/page.tsx",
-                                lineNumber: 227,
+                                lineNumber: 228,
                                 columnNumber: 13
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 225,
+                        lineNumber: 226,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/results/page.tsx",
-                lineNumber: 223,
+                lineNumber: 224,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$card$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Card"], {
@@ -3314,7 +3737,7 @@ function ResultsPage() {
                         children: "Recommended Patterns"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 236,
+                        lineNumber: 237,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("ul", {
@@ -3327,25 +3750,25 @@ function ResultsPage() {
                                         children: "•"
                                     }, void 0, false, {
                                         fileName: "[project]/app/onboarding/results/page.tsx",
-                                        lineNumber: 240,
+                                        lineNumber: 241,
                                         columnNumber: 15
                                     }, this),
                                     pattern
                                 ]
                             }, pattern, true, {
                                 fileName: "[project]/app/onboarding/results/page.tsx",
-                                lineNumber: 239,
+                                lineNumber: 240,
                                 columnNumber: 13
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 237,
+                        lineNumber: 238,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/results/page.tsx",
-                lineNumber: 235,
+                lineNumber: 236,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$card$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Card"], {
@@ -3356,7 +3779,7 @@ function ResultsPage() {
                         children: "Recommended Accessories"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 249,
+                        lineNumber: 250,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("ul", {
@@ -3369,25 +3792,25 @@ function ResultsPage() {
                                         children: "•"
                                     }, void 0, false, {
                                         fileName: "[project]/app/onboarding/results/page.tsx",
-                                        lineNumber: 253,
+                                        lineNumber: 254,
                                         columnNumber: 15
                                     }, this),
                                     accessory
                                 ]
                             }, accessory, true, {
                                 fileName: "[project]/app/onboarding/results/page.tsx",
-                                lineNumber: 252,
+                                lineNumber: 253,
                                 columnNumber: 13
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 250,
+                        lineNumber: 251,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/results/page.tsx",
-                lineNumber: 248,
+                lineNumber: 249,
                 columnNumber: 7
             }, this),
             analysis.avoidStyles.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$card$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Card"], {
@@ -3398,7 +3821,7 @@ function ResultsPage() {
                         children: "Styles to Reconsider"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 263,
+                        lineNumber: 264,
                         columnNumber: 11
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3408,18 +3831,18 @@ function ResultsPage() {
                                 children: style
                             }, style, false, {
                                 fileName: "[project]/app/onboarding/results/page.tsx",
-                                lineNumber: 266,
+                                lineNumber: 267,
                                 columnNumber: 15
                             }, this))
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 264,
+                        lineNumber: 265,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/results/page.tsx",
-                lineNumber: 262,
+                lineNumber: 263,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3432,7 +3855,7 @@ function ResultsPage() {
                         children: "Build Your Capsule Wardrobe"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 281,
+                        lineNumber: 282,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$components$2f$ui$2f$button$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["Button"], {
@@ -3441,13 +3864,13 @@ function ResultsPage() {
                         children: "Explore Trends"
                     }, void 0, false, {
                         fileName: "[project]/app/onboarding/results/page.tsx",
-                        lineNumber: 284,
+                        lineNumber: 285,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/app/onboarding/results/page.tsx",
-                lineNumber: 280,
+                lineNumber: 281,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$client$2f$app$2d$dir$2f$link$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
@@ -3460,12 +3883,12 @@ function ResultsPage() {
                     children: "Back to Home"
                 }, void 0, false, {
                     fileName: "[project]/app/onboarding/results/page.tsx",
-                    lineNumber: 291,
+                    lineNumber: 292,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/app/onboarding/results/page.tsx",
-                lineNumber: 290,
+                lineNumber: 291,
                 columnNumber: 7
             }, this)
         ]

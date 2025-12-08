@@ -263,23 +263,48 @@ export const COLOR_RECOMMENDATION_TABLE = {
     },
   },
   Cool: {
-    veryFair:  {
+    veryFair: {
+      bestColours: [
+        { name: "Peach Glow", hexcode: "#FF9A8B" },
+        { name: "Warm Coral", hexcode: "#E07A5F" },
+        { name: "Apricot Blush", hexcode: "#F8BFA3" },
+        { name: " Sandy Brown", hexcode: "#F4A460" },
+        { name: "Light Amber", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Soft Apricot", hexcode: "#F4C2A1" },
+        { name: "Peach Cream", hexcode: "#F9C0A9" },
+        { name: "Golden Peach", hexcode: "#D97758" },
+        { name: "Salmon", hexcode: "#FF6F61" },
+        { name: "Light Terracotta", hexcode: "#E8A798" },
+      ],
+       AvoidColors: [
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Ice Blue", hexcode: "#B0C4DE" },
+        { name: "Thistle", hexcode: "#D8BFD8" },
+        { name: "Gray", hexcode: "#808080" },
+        { name: "Cold Lavender", hexcode: "#F5E1E6" },
+      ],
+      postivie:"Warm peaches & golds give instant healthy glow",
+      negative:"Cool grays & lavenders make you look sickly"
+    },
+    Fair:{
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
+
+        { name: "Warm Apricot", hexcode: "#F4C2A1" },
+        { name: "Peach Coral", hexcode: "#FF9A8B" },
         { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+        { name: "Golden Beige", hexcode: "#E8BFA3" },
+        { name: "Soft Amber", hexcode: "#FFB84D" },
       ],
        VeryGoodColors: [
         { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Peach Cream", hexcode: "#F9C0A9" },
+        { name: "Coral", hexcode: "#FF6F61" },
+        { name: "Golden Peach", hexcode: "#D97758" },
+        { name: "Terracotta", hexcode: "#F8BFA3" },
       ],
        AvoidColors: [
-
         { name: "Lilac", hexcode: "#C8A2C8" },
         { name: "Powder Blue", hexcode: "#B0C4DE" },
         { name: "Lavender", hexcode: "#D8BFD8" },
@@ -289,8 +314,9 @@ export const COLOR_RECOMMENDATION_TABLE = {
       postivie:"Peaches & corals make fair golden skin radiant",
       negative:"Cool muted tones turn skin dull & tired"
     },
-    Fair:  {
+    Light: {
          bestColours: [
+
         { name: "Golden Peach", hexcode: "#E8BFA3" },
         { name: "Apricot", hexcode: "#F4C2A1" },
         { name: "Warm Salmon", hexcode: "#E07A5F" },
@@ -306,164 +332,242 @@ export const COLOR_RECOMMENDATION_TABLE = {
       ],
        AvoidColors: [
 
-        { name: "Lilac", hexcode: "#C8A2C8" },
         { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lilac", hexcode: "#C8A2C8" },
         { name: "Lavender", hexcode: "#D8BFD8" },
-        { name: "Slate", hexcode: "#778899" },
         { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "Gray", hexcode: "#A9A9A9" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
-    },
-    Light:  {
+      postivie:"Warm bronze tones make light golden skin glow",
+      negative:"Cool muted colors make complexion look ashy"
+    }
+    ,
+     "light-medium":  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+        { name: "Golden Sand", hexcode: "#D4A686" },
+        { name: "Coral Glow", hexcode: "#E07A5F" },
+        { name: "Warm Tan", hexcode: "#C4967F" },
+        { name: "Rich Peach", hexcode: "#D97758" },
+        { name: "Golden Brown", hexcode: "#FFB8B87C4F4D" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+
+        { name: "Terracotta", hexcode: "#E8A798" },
+        { name: "Peru", hexcode: "#CD853F" },
+        { name: "Amber", hexcode: "#FFB84D" },
+        { name: "Peach Tan", hexcode: "#F9C0A9" },
+        { name: "Brick", hexcode: "#D8966F" },
       ],
        AvoidColors: [
-
-        { name: "Lilac", hexcode: "#C8A2C8" },
-        { name: "Powder Blue", hexcode: "#B0C4DE" },
-        { name: "Lavender", hexcode: "#D8BFD8" },
-        { name: "Slate", hexcode: "#778899" },
-        { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "NULL", hexcode: "#87CEEB" },
+        { name: "NULL", hexcode: "#B0C4DE" },
+        { name: "NULL", hexcode: "#C8A2C8" },
+        { name: "NULL", hexcode: "#D8BFD8" },
+        { name: "NULL", hexcode: "#778899" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie:"Caramel & terracotta make light-medium golden skin glow",
+      negative:"Cool grays make skin look exhausted"
     },
     medium:  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+        { name: "Golden Brown", hexcode: "#B87C4F" },
+        { name: "Rich Peach", hexcode: "#D97758" },
+        { name: "Café au Lait", hexcode: "#A67B5B" },
+        { name: "Peru", hexcode: "#CD853F" },
+        { name: "Copper", hexcode: "#B87333" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Tan", hexcode: "#A67B5B" },
+        { name: "Olive Brown", hexcode: "#8B6F47" },
+        { name: "Chocolate", hexcode: "#D2691E" },
+        { name: "Coral", hexcode: "#E8A798" },
+        { name: "Sandy", hexcode: "#F4A460" },
       ],
        AvoidColors: [
-
-        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
         { name: "Powder Blue", hexcode: "#B0C4DE" },
         { name: "Lavender", hexcode: "#D8BFD8" },
         { name: "Slate", hexcode: "#778899" },
-        { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "Lilac", hexcode: "#C8A2C8" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie:"Copper & chocolate make medium golden skin pop",
+      negative:"Cool muted tones make skin look ashy"
+    },
+     "medium-tan":  {
+         bestColours: [
+        { name: "Café Noir", hexcode: "#A67B5B" },
+        { name: "Olive Brown", hexcode: "#8B6F47" },
+        { name: "Khaki", hexcode: "#9F8170" },
+        { name: "Olive", hexcode: "#808000" },
+        { name: "Olive Drab", hexcode: "#6B8E23" },
+      ],
+       VeryGoodColors: [
+        { name: "Taupe", hexcode: "#8B7355" },
+        { name: "Olive Tan", hexcode: "#A68B6F" },
+        { name: "Sea Green", hexcode: "#8FBC8F" },
+        { name: "Golden Olive", hexcode: "#B89F83" },
+        { name: "Khaki", hexcode: "#9F8170" },
+      ],
+       AvoidColors: [
+
+        { name: "NULL", hexcode: "#FFC1CC" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "NULL", hexcode: "#F5E1E6" },
+        { name: "NULL", hexcode: "#E8B8C8" },
+        { name: "NULL", hexcode: "#B0E0E6" },
+      ],
+      postivie:"Earthy olives & khakis were made for warm olive skin",
+      negative:"Pink & cool pastels turn olive skin gray/green"
     },
     tan:  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+
+        { name: "Rich Tan", hexcode: "#A67B5B" },
+        { name: "Golden Brown", hexcode: "#8B6F47" },
+        { name: "Sienna", hexcode: "#A0522D" },
+        { name: "Peru", hexcode: "#CD853F" },
+        { name: "Copper", hexcode: "#B87333" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Chocolate", hexcode: "#D2691E" },
+        { name: "Sienna", hexcode: "#A0522D" },
+        { name: "Saddle Brown", hexcode: "#8B4513" },
+        { name: "SGolden Brown", hexcode: "#B87C4F" },
+        { name: "Peach", hexcode: "#D97758" },
       ],
        AvoidColors: [
-
         { name: "Lilac", hexcode: "#C8A2C8" },
         { name: "Powder Blue", hexcode: "#B0C4DE" },
         { name: "Lavender", hexcode: "#D8BFD8" },
         { name: "Slate", hexcode: "#778899" },
         { name: "Sky Blue", hexcode: "#87CEEB" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie: "Rich coppers & chocolates make golden tan skin glow",
+      negative: "Cool muted tones look muddy"
     },
     deep:  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+
+        { name: "Rich Brown", hexcode: "#8B5A2B" },
+        { name: "Sienna", hexcode: "#A0522D" },
+        { name: "Saddle Brown", hexcode: "#8B4513" },
+        { name: "Deep Copper", hexcode: "#B87333" },
+        { name: "Dark Red", hexcode: "#800000" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Peru", hexcode: "#CD853F" },
+        { name: "Tan", hexcode: "#A67B5B" },
+        { name: "Olive Brown", hexcode: "#8B6F47" },
+        { name: "Chocolate", hexcode: "#D2691E" },
+        { name: "Saddle", hexcode: "#8B4513" },
       ],
        AvoidColors: [
 
-        { name: "Lilac", hexcode: "#C8A2C8" },
-        { name: "Powder Blue", hexcode: "#B0C4DE" },
-        { name: "Lavender", hexcode: "#D8BFD8" },
-        { name: "Slate", hexcode: "#778899" },
-        { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "Pastels", hexcode: "#F5E1E6" },
+        { name: "Light Pink", hexcode: "#E8B8C8" },
+        { name: "Light Beige", hexcode: "#F0D6DB" },
+        { name: "Powder Blue", hexcode: "#B0E0E6" },
+        { name: "Light Blue", hexcode: "#ADD8E6"},
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie:"Jewel tones & rich golds make deep golden skin royal",
+      negative:"Pastels make skin look ashy"
     },
     veryDeep:  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+        { name: "Espresso", hexcode: "#543C2B" },
+        { name: "Deep Bronze", hexcode: "#604020" },
+        { name: "ich Ebony", hexcode: "#3F3020" },
+        { name: "Deep Maroon", hexcode: "#800000" },
+        { name: "Saddle Brown", hexcode: "#8B4513" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Pure Gold", hexcode: "#FFD700" },
+        { name: "Deep Emerald", hexcode: "#006400" },
+        { name: "Ruby", hexcode: "#9B111E" },
+        { name: "Sapphire", hexcode: "#0F52BA" },
+        { name: "Pure White", hexcode: "#FFFFFF" },
       ],
        AvoidColors: [
 
-        { name: "Lilac", hexcode: "#C8A2C8" },
-        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Pastels", hexcode: "#FFB6C1" },
+        { name: "Baby Blue", hexcode: "#ADD8E6" },
         { name: "Lavender", hexcode: "#D8BFD8" },
-        { name: "Slate", hexcode: "#778899" },
-        { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "Mint", hexcode: "#98FB98" },
+        { name: "Baby Pink", hexcode: "#FFC1CC" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie:"Warm jewel tones & metallics make very deep golden skin regal",
+      negative:"Pastels make skin look gray/ashy"
+    },
+     extremlyDeep:  {
+         bestColours: [
+
+        { name: "Deep Espresso", hexcode: "#3F2010" },
+        { name: "Deep Mahogany", hexcode: "#502018" },
+        { name: "Rich Bronze", hexcode: "#602018" },
+        { name: "Deep Maroon", hexcode: "#800000" },
+        { name: "Dark Saddle", hexcode: "#8B4513" },
+      ],
+       VeryGoodColors: [
+        { name: "Pure Gold", hexcode: "#FFD700" },
+        { name: "Deep Emerald", hexcode: "#006400" },
+        { name: "Ruby", hexcode: "#9B111E" },
+        { name: "Sapphire", hexcode: "#0F52BA" },
+        { name: "Pure White", hexcode: "#FFFFFF" },
+      ],
+       AvoidColors: [
+        { name: "Pastels", hexcode: "#FFB6C1" },
+        { name: "Baby Blue", hexcode: "#ADD8E6" },
+        { name: "Mint", hexcode: "#98FB98" },
+        { name: "Lavender", hexcode: "#E6E6FA" },
+        { name: "Rose", hexcode: "#FFE4E1" },
+      ],
+      postivie:"Warm jewel tones & gold make extremely deep skin royal",
+      negative:"Any pastel or light color looks chalky"
     },
   },
-  Neutral: {
-    veryFair:  {
+  Neutral:{
+    veryFair: {
+      bestColours: [
+        { name: "Peach Glow", hexcode: "#FF9A8B" },
+        { name: "Warm Coral", hexcode: "#E07A5F" },
+        { name: "Apricot Blush", hexcode: "#F8BFA3" },
+        { name: " Sandy Brown", hexcode: "#F4A460" },
+        { name: "Light Amber", hexcode: "#FFB84D" },
+      ],
+       VeryGoodColors: [
+        { name: "Soft Apricot", hexcode: "#F4C2A1" },
+        { name: "Peach Cream", hexcode: "#F9C0A9" },
+        { name: "Golden Peach", hexcode: "#D97758" },
+        { name: "Salmon", hexcode: "#FF6F61" },
+        { name: "Light Terracotta", hexcode: "#E8A798" },
+      ],
+       AvoidColors: [
+        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Ice Blue", hexcode: "#B0C4DE" },
+        { name: "Thistle", hexcode: "#D8BFD8" },
+        { name: "Gray", hexcode: "#808080" },
+        { name: "Cold Lavender", hexcode: "#F5E1E6" },
+      ],
+      postivie:"Warm peaches & golds give instant healthy glow",
+      negative:"Cool grays & lavenders make you look sickly"
+    },
+    Fair:{
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
+
+        { name: "Warm Apricot", hexcode: "#F4C2A1" },
+        { name: "Peach Coral", hexcode: "#FF9A8B" },
         { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+        { name: "Golden Beige", hexcode: "#E8BFA3" },
+        { name: "Soft Amber", hexcode: "#FFB84D" },
       ],
        VeryGoodColors: [
         { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Peach Cream", hexcode: "#F9C0A9" },
+        { name: "Coral", hexcode: "#FF6F61" },
+        { name: "Golden Peach", hexcode: "#D97758" },
+        { name: "Terracotta", hexcode: "#F8BFA3" },
       ],
        AvoidColors: [
-
         { name: "Lilac", hexcode: "#C8A2C8" },
         { name: "Powder Blue", hexcode: "#B0C4DE" },
         { name: "Lavender", hexcode: "#D8BFD8" },
@@ -473,8 +577,9 @@ export const COLOR_RECOMMENDATION_TABLE = {
       postivie:"Peaches & corals make fair golden skin radiant",
       negative:"Cool muted tones turn skin dull & tired"
     },
-    Fair:  {
+    Light: {
          bestColours: [
+
         { name: "Golden Peach", hexcode: "#E8BFA3" },
         { name: "Apricot", hexcode: "#F4C2A1" },
         { name: "Warm Salmon", hexcode: "#E07A5F" },
@@ -490,144 +595,197 @@ export const COLOR_RECOMMENDATION_TABLE = {
       ],
        AvoidColors: [
 
-        { name: "Lilac", hexcode: "#C8A2C8" },
         { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Lilac", hexcode: "#C8A2C8" },
         { name: "Lavender", hexcode: "#D8BFD8" },
-        { name: "Slate", hexcode: "#778899" },
         { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "Gray", hexcode: "#A9A9A9" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
-    },
-    Light:  {
+      postivie:"Warm bronze tones make light golden skin glow",
+      negative:"Cool muted colors make complexion look ashy"
+    }
+    ,
+     "light-medium":  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+        { name: "Golden Sand", hexcode: "#D4A686" },
+        { name: "Coral Glow", hexcode: "#E07A5F" },
+        { name: "Warm Tan", hexcode: "#C4967F" },
+        { name: "Rich Peach", hexcode: "#D97758" },
+        { name: "Golden Brown", hexcode: "#FFB8B87C4F4D" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+
+        { name: "Terracotta", hexcode: "#E8A798" },
+        { name: "Peru", hexcode: "#CD853F" },
+        { name: "Amber", hexcode: "#FFB84D" },
+        { name: "Peach Tan", hexcode: "#F9C0A9" },
+        { name: "Brick", hexcode: "#D8966F" },
       ],
        AvoidColors: [
-
-        { name: "Lilac", hexcode: "#C8A2C8" },
-        { name: "Powder Blue", hexcode: "#B0C4DE" },
-        { name: "Lavender", hexcode: "#D8BFD8" },
-        { name: "Slate", hexcode: "#778899" },
-        { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "NULL", hexcode: "#87CEEB" },
+        { name: "NULL", hexcode: "#B0C4DE" },
+        { name: "NULL", hexcode: "#C8A2C8" },
+        { name: "NULL", hexcode: "#D8BFD8" },
+        { name: "NULL", hexcode: "#778899" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie:"Caramel & terracotta make light-medium golden skin glow",
+      negative:"Cool grays make skin look exhausted"
     },
     medium:  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+        { name: "Golden Brown", hexcode: "#B87C4F" },
+        { name: "Rich Peach", hexcode: "#D97758" },
+        { name: "Café au Lait", hexcode: "#A67B5B" },
+        { name: "Peru", hexcode: "#CD853F" },
+        { name: "Copper", hexcode: "#B87333" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Tan", hexcode: "#A67B5B" },
+        { name: "Olive Brown", hexcode: "#8B6F47" },
+        { name: "Chocolate", hexcode: "#D2691E" },
+        { name: "Coral", hexcode: "#E8A798" },
+        { name: "Sandy", hexcode: "#F4A460" },
       ],
        AvoidColors: [
-
-        { name: "Lilac", hexcode: "#C8A2C8" },
+        { name: "Sky Blue", hexcode: "#87CEEB" },
         { name: "Powder Blue", hexcode: "#B0C4DE" },
         { name: "Lavender", hexcode: "#D8BFD8" },
         { name: "Slate", hexcode: "#778899" },
-        { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "Lilac", hexcode: "#C8A2C8" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie:"Copper & chocolate make medium golden skin pop",
+      negative:"Cool muted tones make skin look ashy"
+    },
+     "medium-tan":  {
+         bestColours: [
+        { name: "Café Noir", hexcode: "#A67B5B" },
+        { name: "Olive Brown", hexcode: "#8B6F47" },
+        { name: "Khaki", hexcode: "#9F8170" },
+        { name: "Olive", hexcode: "#808000" },
+        { name: "Olive Drab", hexcode: "#6B8E23" },
+      ],
+       VeryGoodColors: [
+        { name: "Taupe", hexcode: "#8B7355" },
+        { name: "Olive Tan", hexcode: "#A68B6F" },
+        { name: "Sea Green", hexcode: "#8FBC8F" },
+        { name: "Golden Olive", hexcode: "#B89F83" },
+        { name: "Khaki", hexcode: "#9F8170" },
+      ],
+       AvoidColors: [
+
+        { name: "NULL", hexcode: "#FFC1CC" },
+        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "NULL", hexcode: "#F5E1E6" },
+        { name: "NULL", hexcode: "#E8B8C8" },
+        { name: "NULL", hexcode: "#B0E0E6" },
+      ],
+      postivie:"Earthy olives & khakis were made for warm olive skin",
+      negative:"Pink & cool pastels turn olive skin gray/green"
     },
     tan:  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+
+        { name: "Rich Tan", hexcode: "#A67B5B" },
+        { name: "Golden Brown", hexcode: "#8B6F47" },
+        { name: "Sienna", hexcode: "#A0522D" },
+        { name: "Peru", hexcode: "#CD853F" },
+        { name: "Copper", hexcode: "#B87333" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Chocolate", hexcode: "#D2691E" },
+        { name: "Sienna", hexcode: "#A0522D" },
+        { name: "Saddle Brown", hexcode: "#8B4513" },
+        { name: "SGolden Brown", hexcode: "#B87C4F" },
+        { name: "Peach", hexcode: "#D97758" },
       ],
        AvoidColors: [
-
         { name: "Lilac", hexcode: "#C8A2C8" },
         { name: "Powder Blue", hexcode: "#B0C4DE" },
         { name: "Lavender", hexcode: "#D8BFD8" },
         { name: "Slate", hexcode: "#778899" },
         { name: "Sky Blue", hexcode: "#87CEEB" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie: "Rich coppers & chocolates make golden tan skin glow",
+      negative: "Cool muted tones look muddy"
     },
     deep:  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+
+        { name: "Rich Brown", hexcode: "#8B5A2B" },
+        { name: "Sienna", hexcode: "#A0522D" },
+        { name: "Saddle Brown", hexcode: "#8B4513" },
+        { name: "Deep Copper", hexcode: "#B87333" },
+        { name: "Dark Red", hexcode: "#800000" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Peru", hexcode: "#CD853F" },
+        { name: "Tan", hexcode: "#A67B5B" },
+        { name: "Olive Brown", hexcode: "#8B6F47" },
+        { name: "Chocolate", hexcode: "#D2691E" },
+        { name: "Saddle", hexcode: "#8B4513" },
       ],
        AvoidColors: [
 
-        { name: "Lilac", hexcode: "#C8A2C8" },
-        { name: "Powder Blue", hexcode: "#B0C4DE" },
-        { name: "Lavender", hexcode: "#D8BFD8" },
-        { name: "Slate", hexcode: "#778899" },
-        { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "Pastels", hexcode: "#F5E1E6" },
+        { name: "Light Pink", hexcode: "#E8B8C8" },
+        { name: "Light Beige", hexcode: "#F0D6DB" },
+        { name: "Powder Blue", hexcode: "#B0E0E6" },
+        { name: "Light Blue", hexcode: "#ADD8E6"},
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie:"Jewel tones & rich golds make deep golden skin royal",
+      negative:"Pastels make skin look ashy"
     },
     veryDeep:  {
          bestColours: [
-        { name: "Golden Peach", hexcode: "#E8BFA3" },
-        { name: "Apricot", hexcode: "#F4C2A1" },
-        { name: "Warm Salmon", hexcode: "#E07A5F" },
-        { name: "Golden Tan", hexcode: "#D97758" },
-        { name: "Amber Glow", hexcode: "#FFB84D" },
+        { name: "Espresso", hexcode: "#543C2B" },
+        { name: "Deep Bronze", hexcode: "#604020" },
+        { name: "ich Ebony", hexcode: "#3F3020" },
+        { name: "Deep Maroon", hexcode: "#800000" },
+        { name: "Saddle Brown", hexcode: "#8B4513" },
       ],
        VeryGoodColors: [
-        { name: "Sandy Brown", hexcode: "#F4A460" },
-        { name: "Peach", hexcode: "#FF9A8B" },
-        { name: "Cream", hexcode: "#F9C0A9" },
-        { name: "Soft Coral", hexcode: "#E8A798" },
-        { name: "WarmSand", hexcode: "#D4A686" },
+        { name: "Pure Gold", hexcode: "#FFD700" },
+        { name: "Deep Emerald", hexcode: "#006400" },
+        { name: "Ruby", hexcode: "#9B111E" },
+        { name: "Sapphire", hexcode: "#0F52BA" },
+        { name: "Pure White", hexcode: "#FFFFFF" },
       ],
        AvoidColors: [
 
-        { name: "Lilac", hexcode: "#C8A2C8" },
-        { name: "Powder Blue", hexcode: "#B0C4DE" },
+        { name: "Pastels", hexcode: "#FFB6C1" },
+        { name: "Baby Blue", hexcode: "#ADD8E6" },
         { name: "Lavender", hexcode: "#D8BFD8" },
-        { name: "Slate", hexcode: "#778899" },
-        { name: "Sky Blue", hexcode: "#87CEEB" },
+        { name: "Mint", hexcode: "#98FB98" },
+        { name: "Baby Pink", hexcode: "#FFC1CC" },
       ],
-      postivie:"Peaches & corals make fair golden skin radiant",
-      negative:"Cool muted tones turn skin dull & tired"
+      postivie:"Warm jewel tones & metallics make very deep golden skin regal",
+      negative:"Pastels make skin look gray/ashy"
+    },
+     extremlyDeep:  {
+         bestColours: [
+
+        { name: "Deep Espresso", hexcode: "#3F2010" },
+        { name: "Deep Mahogany", hexcode: "#502018" },
+        { name: "Rich Bronze", hexcode: "#602018" },
+        { name: "Deep Maroon", hexcode: "#800000" },
+        { name: "Dark Saddle", hexcode: "#8B4513" },
+      ],
+       VeryGoodColors: [
+        { name: "Pure Gold", hexcode: "#FFD700" },
+        { name: "Deep Emerald", hexcode: "#006400" },
+        { name: "Ruby", hexcode: "#9B111E" },
+        { name: "Sapphire", hexcode: "#0F52BA" },
+        { name: "Pure White", hexcode: "#FFFFFF" },
+      ],
+       AvoidColors: [
+        { name: "Pastels", hexcode: "#FFB6C1" },
+        { name: "Baby Blue", hexcode: "#ADD8E6" },
+        { name: "Mint", hexcode: "#98FB98" },
+        { name: "Lavender", hexcode: "#E6E6FA" },
+        { name: "Rose", hexcode: "#FFE4E1" },
+      ],
+      postivie:"Warm jewel tones & gold make extremely deep skin royal",
+      negative:"Any pastel or light color looks chalky"
     },
   },
 } as const;
@@ -780,9 +938,9 @@ export function analyzeUserResults(data: UserSummaryData): ResultAnalysis {
     COLOR_RECOMMENDATION_TABLE[skinTone]?.[lightness as keyof (typeof COLOR_RECOMMENDATION_TABLE)[typeof skinTone]]
 
   const bestColors = colorData?.bestColours || []
-  const veryGoodColors = colorData?.veryGoodColors || []
-  const avoidColors = colorData?.avoidColors || []
-  const colorPositive = colorData?.positive || ""
+  const veryGoodColors = colorData?.VeryGoodColors || []
+  const avoidColors = colorData?.AvoidColors || []
+  const colorPositive = colorData?.postivie || ""
   const colorNegative = colorData?.negative || ""
 
   // Analyze body shape

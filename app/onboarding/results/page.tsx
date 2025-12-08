@@ -141,6 +141,7 @@ export default function ResultsPage() {
             <p className="text-sm text-green-600 dark:text-green-400 font-medium">✓ {analysis.colorPositive}</p>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            {console.log("SSSSS",analysis)}
             {analysis.bestColors.map((color) => (
               <div key={color.hexcode} className="space-y-2">
                 <div
