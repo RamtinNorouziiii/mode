@@ -1,5 +1,3 @@
 {
-  "/onboarding/body-info/page": "app/onboarding/body-info/page.js",
-  "/onboarding/results/page": "app/onboarding/results/page.js",
-  "/page": "app/page.js"
+  "/onboarding/results/page": "app/onboarding/results/page.js"
 }
